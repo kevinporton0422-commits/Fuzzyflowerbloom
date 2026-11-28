@@ -1,0 +1,2720 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuzz &amp; Bloom Studio — Handmade Fuzzy Wire Flowers, Souvenirs &amp; Gifts</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Quicksand & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    // Configure Tailwind theme tokens and warm pink/cream brand palette
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Quicksand"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFDF9',
+            blush: '#FDF2F4',
+            sage: '#EEF5F0',
+            petal: '#E17A93',
+            petalDark: '#C85A76',
+            leaf: '#5E8B7E',
+            leafDark: '#446B60',
+            cocoa: '#4A3B32',
+            warmGray: '#7C6F66'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base styling and smooth scrolling */
+    body {
+      background-color: #FFFDF9;
+      color: #4A3B32;
+      scroll-behavior: smooth;
+    }
+    .font-display {
+      font-family: 'Quicksand', sans-serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FDF2F4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5B8C3;
+      border-radius: 9999px;
+    }
+    /* Gentle floating hero animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-petal/20 selection:text-petalDark">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none max-w-xs w-full px-4 sm:px-0"></div>
+
+  <!-- Top Announcement Banner -->
+  <div class="bg-gradient-to-r from-leaf to-petalDark text-white text-xs sm:text-sm py-2 px-4 text-center font-medium tracking-wide">
+    🌸 Fuzz &amp; Bloom Studio • Fuzzy Wire Bouquets, Potted Souvenirs, Ref Magnets &amp; Cute Gift Finds! ✨
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-rose-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <a href="#" onclick="switchView('store'); return false;" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-rose-100 to-emerald-100 border border-rose-200 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="10" r="5" fill="#F48FB1"/>
+            <circle cx="25" cy="15" r="5" fill="#F48FB1"/>
+            <circle cx="22" cy="23" r="5" fill="#F48FB1"/>
+            <circle cx="14" cy="23" r="5" fill="#F48FB1"/>
+            <circle cx="11" cy="15" r="5" fill="#F48FB1"/>
+            <circle cx="18" cy="17" r="4" fill="#FFD54F"/>
+            <path d="M18 22V33" stroke="#5E8B7E" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-lg sm:text-xl text-cocoa leading-tight">Fuzz &amp; Bloom <span class="text-petalDark">Studio</span></h1>
+          <p class="text-[11px] text-warmGray hidden sm:block">Handmade Fuzzy Wire Flowers, Souvenirs &amp; Gifts</p>
+        </div>
+      </a>
+
+      <!-- Right Controls: Owner Mode + Cart -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="owner-toggle-btn" type="button" onclick="handleOwnerToggle()" class="flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-white border-stone-200 text-cocoa hover:border-petal hover:bg-blush shadow-sm">
+          <i id="owner-toggle-icon" class="fa-solid fa-lock text-petalDark"></i>
+          <span id="owner-toggle-label">Owner Mode</span>
+        </button>
+
+        <button id="nav-cart-btn" type="button" onclick="toggleCartDrawer(true)" class="relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-petalDark hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cart-badge" class="bg-white text-petalDark text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: CUSTOMER STOREFRONT ==================== -->
+  <main id="storefront-view" class="flex-1">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-blush via-cream to-sage/40 border-b border-rose-100/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Hero Copy -->
+          <div class="lg:col-span-7 text-center lg:text-left space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-rose-200 text-petalDark text-xs sm:text-sm font-semibold shadow-sm">
+              <span>🌿 Handcrafted Keepsakes &amp; Gift Shop</span>
+              <span>•</span>
+              <span>Flowers, Magnets, Keychains &amp; More</span>
+            </div>
+            <h2 class="font-display font-bold text-3xl sm:text-5xl text-cocoa leading-tight">
+              Bulaklak na <span class="text-petalDark underline decoration-rose-200 decoration-4 underline-offset-4">Hindi Nalalanta</span> &amp; Cute Gift Treasures.
+            </h2>
+            <p class="text-warmGray text-sm sm:text-base max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Mamili ng single-stem fuzzy wire bouquets, potted heart-lace souvenir boxes, fridge magnet flowers, at iba pang handcrafted o curated gift items para sa <strong>Wedding, Birthday, Baptism, Debut, o everyday surprise</strong>!
+            </p>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              <a href="#catalog-section" onclick="setCategoryFilter('all')" class="px-6 py-3.5 rounded-2xl bg-petalDark hover:bg-rose-700 text-white font-semibold text-sm shadow-md shadow-rose-200 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-spa"></i>
+                <span>Mamili Lahat</span>
+              </a>
+              <a href="#catalog-section" onclick="setCategoryFilter('Potted Souvenir Boxes')" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-sage border border-emerald-200 text-leafDark font-semibold text-sm shadow-sm transition-all flex items-center gap-2">
+                <i class="fa-solid fa-gift"></i>
+                <span>Souvenir Boxes</span>
+              </a>
+              <a href="#catalog-section" onclick="setCategoryFilter('Fridge Magnet Flowers')" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-blush border border-rose-200 text-petalDark font-semibold text-sm shadow-sm transition-all flex items-center gap-2">
+                <i class="fa-solid fa-magnet"></i>
+                <span>Ref Magnet Flowers</span>
+              </a>
+            </div>
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 pt-4 max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
+              <div class="bg-white/80 p-3 rounded-2xl border border-rose-100">
+                <p class="font-display font-bold text-cocoa text-sm sm:text-base">Forever Keepsake</p>
+                <p class="text-[11px] text-warmGray">Pang-matagalang regalo</p>
+              </div>
+              <div class="bg-white/80 p-3 rounded-2xl border border-rose-100">
+                <p class="font-display font-bold text-cocoa text-sm sm:text-base">Free Note Card</p>
+                <p class="text-[11px] text-warmGray">Custom dedication message</p>
+              </div>
+              <div class="bg-white/80 p-3 rounded-2xl border border-rose-100">
+                <p class="font-display font-bold text-cocoa text-sm sm:text-base">Any Product Line</p>
+                <p class="text-[11px] text-warmGray">Flowers, magnets, gifts &amp; more</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Visual Showcase Card -->
+          <div class="lg:col-span-5">
+            <div class="relative bg-white/90 backdrop-blur-sm p-5 sm:p-6 rounded-3xl border border-rose-100 shadow-xl shadow-rose-100/50 animate-float">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-sage text-leafDark text-xs font-bold">✨ Signature Collection</span>
+                <span class="text-xs text-warmGray font-medium">Custom Wrapped &amp; Boxed</span>
+              </div>
+              <div class="rounded-2xl bg-gradient-to-b from-emerald-50/80 via-rose-50/50 to-amber-50/60 p-4 border border-rose-100/60 flex items-center justify-around gap-2">
+                <div class="text-center">
+                  <div class="w-24 h-28 mx-auto" id="hero-svg-1"></div>
+                  <span class="inline-block mt-1 text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-cocoa shadow-sm">Single-Stem Bouquet</span>
+                </div>
+                <div class="text-center">
+                  <div class="w-28 h-32 mx-auto" id="hero-svg-2"></div>
+                  <span class="inline-block mt-1 text-[11px] font-semibold bg-white px-2.5 py-0.5 rounded-full text-petalDark shadow-sm">Heart-Lace Box</span>
+                </div>
+              </div>
+              <div class="mt-4 bg-blush/70 rounded-2xl p-3.5 border border-rose-100 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-bold text-cocoa">May personal message o event souvenir request?</p>
+                  <p class="text-[11px] text-warmGray">Pwedeng maglagay ng sweet note card sa bawat order!</p>
+                </div>
+                <button type="button" onclick="document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' })" class="shrink-0 px-3.5 py-2 rounded-xl bg-cocoa text-white text-xs font-semibold hover:bg-stone-700 transition">
+                  Order Na
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Catalog Section -->
+    <section id="catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <!-- Filter Tabs, Search & Sort -->
+      <div class="flex flex-col gap-4 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-display font-bold text-2xl sm:text-3xl text-cocoa">Our Shop Catalog</h3>
+            <p class="text-xs sm:text-sm text-warmGray mt-1">I-click ang kahit anong item para makita ang buong description/caption o maglagay ng personal note.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-warmGray text-xs"></i>
+              <input type="text" id="store-search-input" oninput="renderStorefront()" placeholder="Hanapin ang flower, magnet, keychain, gift..." class="w-full sm:w-64 pl-9 pr-3.5 py-2 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm text-cocoa focus:outline-none focus:border-petal">
+            </div>
+
+            <select id="store-sort-select" onchange="renderStorefront()" class="px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm font-semibold text-cocoa focus:outline-none focus:border-petal">
+              <option value="default">Sort: Featured</option>
+              <option value="price-asc">Price: Mababa sa Mataas (₱)</option>
+              <option value="price-desc">Price: Mataas sa Mababa (₱)</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Category Filter Buttons -->
+        <div id="category-filter-pills" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Dynamic Category Groups Container -->
+      <div id="dynamic-catalog-groups" class="space-y-12"></div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: OWNER ADMIN DASHBOARD ==================== -->
+  <section id="owner-view" class="hidden flex-1 bg-stone-50/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <!-- Owner Dashboard Header -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-rose-100 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-leafDark text-xs font-bold">
+              <i class="fa-solid fa-shield-halved"></i> Owner Seller Centre • Logged In
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-petalDark text-xs font-bold border border-rose-200/70">
+              <i class="fa-solid fa-hard-drive"></i> Auto-Saved &amp; Protected
+            </span>
+          </div>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-cocoa">Fuzz &amp; Bloom Seller Dashboard</h2>
+          <p class="text-xs sm:text-sm text-warmGray mt-0.5">Pamahalaan ang customer orders, magdagdag ng kahit anong produkto (flowers, ref magnets, keychains, stickers, tote bags, candles, o custom category), at i-set ang per-method Online Payment QRs.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="logoutOwnerSession()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-petalDark text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i> Lock Owner Mode
+          </button>
+          <button type="button" onclick="restoreDefaultCatalog()" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-seedling"></i> Restore Default Catalog
+          </button>
+          <button type="button" onclick="resetDemoData()" class="px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-cocoa text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
+          </button>
+          <button type="button" onclick="switchView('store')" class="px-4 py-2.5 rounded-xl bg-petalDark hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-store"></i> Tingnan ang Storefront
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Stats Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-sm">
+          <p class="text-xs text-warmGray font-medium">Total Orders</p>
+          <p id="stat-total-orders" class="font-display font-bold text-2xl text-cocoa mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200/80 shadow-sm">
+          <p class="text-xs text-amber-700 font-medium">Pending / Preparing</p>
+          <p id="stat-pending-orders" class="font-display font-bold text-2xl text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-sm">
+          <p class="text-xs text-leafDark font-medium">Total Sales (PHP)</p>
+          <p id="stat-total-sales" class="font-display font-bold text-2xl text-leafDark mt-1">₱0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-rose-200/80 shadow-sm">
+          <p class="text-xs text-petalDark font-medium">Active Catalog Items</p>
+          <p id="stat-total-products" class="font-display font-bold text-2xl text-petalDark mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Owner Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 mb-6 border-b border-stone-200 pb-3">
+        <button type="button" onclick="switchOwnerTab('orders')" id="tab-btn-orders" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-cocoa text-white shadow-sm flex items-center gap-2">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Customer Orders</span>
+          <span id="owner-orders-badge" class="bg-petal text-white text-xs px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button type="button" onclick="switchOwnerTab('products')" id="tab-btn-products" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white border border-stone-200 text-cocoa hover:bg-blush flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>Products &amp; Catalog</span>
+        </button>
+        <button type="button" onclick="switchOwnerTab('settings')" id="tab-btn-settings" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white border border-stone-200 text-cocoa hover:bg-blush flex items-center gap-2">
+          <i class="fa-solid fa-key"></i>
+          <span>Change PIN &amp; Payment QRs</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: CUSTOMER ORDERS -->
+      <div id="owner-tab-orders" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="font-display font-bold text-lg text-cocoa">Incoming &amp; Past Orders</h3>
+          <select id="order-status-filter" onchange="renderOwnerOrders()" class="px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-cocoa focus:outline-none focus:border-petal">
+            <option value="all">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Preparing">Preparing</option>
+            <option value="Ready / Shipped">Ready / Shipped</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div id="owner-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- TAB 2: PRODUCTS & CATALOG (FLOWERS + OTHER PRODUCTS) -->
+      <div id="owner-tab-products" class="hidden space-y-6">
+        <!-- Add Any Product Card -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-rose-100 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-lg text-cocoa">Add New Product (Flowers or Other Items)</h3>
+              <p class="text-xs text-warmGray">Pwede kang mag-add ng kahit anong produkto—ref magnets, keychains, stickers, tote bags, scented candles, gift boxes, o custom category.</p>
+            </div>
+            <button type="button" onclick="toggleAddProductForm(true)" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-sage hover:bg-emerald-100 text-leafDark text-xs font-bold border border-emerald-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Show / Reset Form
+            </button>
+          </div>
+
+          <!-- Quick Product Presets Bar -->
+          <div class="bg-blush/50 border border-rose-100 rounded-2xl p-3.5 space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-petalDark">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Quick Templates (One-Click Fill para sa Ibang Produkto):
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="applyProductPreset('magnet')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-magnet"></i> Ref Magnet Flower
+              </button>
+              <button type="button" onclick="applyProductPreset('keychain')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-petalDark text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-key"></i> Acrylic / Plush Keychain
+              </button>
+              <button type="button" onclick="applyProductPreset('sticker')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-note-sticky"></i> Die-Cut Sticker Pack
+              </button>
+              <button type="button" onclick="applyProductPreset('totebag')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-leafDark text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-bag-shopping"></i> Canvas Tote Bag
+              </button>
+              <button type="button" onclick="applyProductPreset('candle')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-purple-50 border border-purple-200 text-purple-800 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                <i class="fa-solid fa-fire-flame-curved"></i> Scented Candle / Gift Box
+              </button>
+            </div>
+          </div>
+
+          <form id="add-product-form" onsubmit="handleAddNewProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 border-t border-stone-100">
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">Product Name *</label>
+              <input type="text" id="new-prod-name" required placeholder="e.g., Bunny Plush Keychain o Pastel Tote Bag" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">Category *</label>
+              <select id="new-prod-category" onchange="handleNewCategorySelectChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+                <option value="Single-Stem Bouquets">Single-Stem Bouquets</option>
+                <option value="Potted Souvenir Boxes">Potted Souvenir Boxes</option>
+                <option value="Fridge Magnet Flowers">Fridge Magnet Flowers</option>
+                <option value="Keychains & Charms">Keychains &amp; Charms</option>
+                <option value="Stickers & Stationery">Stickers &amp; Stationery</option>
+                <option value="Lifestyle & Gift Items">Lifestyle &amp; Gift Items</option>
+                <option value="__custom__">+ Add New Category...</option>
+              </select>
+            </div>
+
+            <div id="new-prod-custom-cat-wrapper" class="hidden">
+              <label class="block text-xs font-bold text-petalDark mb-1">New Custom Category Name *</label>
+              <input type="text" id="new-prod-custom-cat" placeholder="e.g., Crochet Pouches / Desk Bundles" class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-blush/30 text-sm focus:outline-none focus:border-petal">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">Price (PHP ₱) *</label>
+              <input type="number" id="new-prod-price" required min="1" placeholder="e.g., 129" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">Stock Status *</label>
+              <select id="new-prod-stock" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+                <option value="In Stock">In Stock</option>
+                <option value="Low Stock">Low Stock</option>
+                <option value="Out of Stock">Out of Stock</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">Badge / Highlight Tag</label>
+              <input type="text" id="new-prod-tag" placeholder="e.g., Bag Charm / Everyday Carry" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">Visual Style / Color Theme</label>
+              <select id="new-prod-color" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+                <option value="pink">Sweet Pink</option>
+                <option value="pink-white">Pink &amp; White Blush</option>
+                <option value="sunflower">Sunny Sunflower Gold</option>
+                <option value="purple">Lavender Purple</option>
+                <option value="blue">Sky Blue</option>
+                <option value="green">Sage &amp; Pastel Green</option>
+                <option value="magnet-sunflower">Ref Magnet — Sunflower</option>
+                <option value="magnet-pink">Ref Magnet — Pink Bloom</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-cocoa mb-1">Product Photo (Upload Image or Paste Image URL / Data URI)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="new-prod-photo-url" placeholder="https://... or data:image/... (uses cute SVG if blank)" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-petal">
+                <input type="file" id="new-prod-photo-file" accept="image/*" onchange="handlePhotoFileUpload(event, 'new-prod-photo-url')" class="w-full px-3 py-1.5 rounded-xl border border-stone-200 text-xs bg-cream file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blush file:text-petalDark">
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label class="block text-xs font-bold text-cocoa mb-1">Sweet Caption / Product Description *</label>
+              <textarea id="new-prod-caption" required rows="2" placeholder="Ilagay ang caption, size/material details, o gift idea description ng produkto..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal"></textarea>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+              <button type="button" onclick="clearAddProductForm()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-cocoa text-xs font-semibold">Clear Fields</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-petalDark hover:bg-rose-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-plus-circle"></i> Add Product to Storefront
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Editable List of Existing Products -->
+        <div class="space-y-3">
+          <h3 class="font-display font-bold text-lg text-cocoa">Manage Existing Products (<span id="owner-product-count-label">0</span>)</h3>
+          <div id="owner-products-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CHANGE PIN & PER-METHOD ONLINE PAYMENT QR EDITOR -->
+      <div id="owner-tab-settings" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Change Owner PIN (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-rose-100 shadow-sm space-y-4 self-start">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-blush text-petalDark flex items-center justify-center">
+              <i class="fa-solid fa-key"></i>
+            </span>
+            <div>
+              <h3 class="font-display font-bold text-lg text-cocoa">Change Owner PIN</h3>
+              <p class="text-xs text-warmGray">I-update ang sarili mong Owner PIN para protektado ang dashboard.</p>
+            </div>
+          </div>
+
+          <form onsubmit="handleChangeOwnerPin(event)" class="space-y-3 pt-2">
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">Current PIN *</label>
+              <input type="password" id="current-pin-input" required maxlength="8" placeholder="Ilagay ang kasalukuyang PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">New PIN (4–8 chars) *</label>
+              <input type="password" id="new-pin-input" required minlength="4" maxlength="8" placeholder="Bagong PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cocoa mb-1">Confirm New PIN *</label>
+              <input type="password" id="confirm-pin-input" required minlength="4" maxlength="8" placeholder="Ulitin ang bagong PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-cocoa hover:bg-stone-800 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-lock"></i> Update Owner PIN
+            </button>
+          </form>
+        </div>
+
+        <!-- Dedicated Per-Method Online Payment QR Editor (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-sky-100 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-qrcode"></i>
+            </span>
+            <div>
+              <h3 class="font-display font-bold text-lg text-cocoa">Online Payment QR Editor</h3>
+              <p class="text-xs text-warmGray">I-edit nang hiwalay ang QR code, Account Name, at Number para sa GCash, Maya, at QR Ph / Bank Transfer.</p>
+            </div>
+          </div>
+
+          <!-- Method Selector Pills -->
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="selectPaymentSettingsMethod('GCash')" id="pay-set-tab-GCash" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-sky-600 text-white shadow-xs">
+              <i class="fa-solid fa-mobile-screen-button mr-1"></i> GCash
+            </button>
+            <button type="button" onclick="selectPaymentSettingsMethod('Maya')" id="pay-set-tab-Maya" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-stone-100 text-cocoa hover:bg-sky-50">
+              <i class="fa-solid fa-wallet mr-1"></i> Maya
+            </button>
+            <button type="button" onclick="selectPaymentSettingsMethod('QR Ph / Bank Transfer')" id="pay-set-tab-QR Ph / Bank Transfer" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-stone-100 text-cocoa hover:bg-sky-50">
+              <i class="fa-solid fa-building-columns mr-1"></i> QR Ph / Bank Transfer
+            </button>
+          </div>
+
+          <form onsubmit="handleSavePaymentMethodSettings(event)" class="space-y-3.5 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-cocoa mb-1">Payment Method</label>
+                <select id="setting-payment-method-select" onchange="selectPaymentSettingsMethod(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-xs sm:text-sm font-bold text-cocoa bg-cream focus:outline-none focus:border-sky-500">
+                  <option value="GCash">GCash</option>
+                  <option value="Maya">Maya</option>
+                  <option value="QR Ph / Bank Transfer">QR Ph / Bank Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cocoa mb-1">Account Name *</label>
+                <input type="text" id="setting-pay-name" required placeholder="Fuzz &amp; Bloom Studio" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-sky-500">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cocoa mb-1">Mobile / Account No. *</label>
+                <input type="text" id="setting-pay-number" required placeholder="09XX XXX XXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-sky-500">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-bold text-cocoa">QR Code Image (Upload Photo or Paste URL / Data URI)</label>
+                <button type="button" onclick="resetSelectedPaymentQrToDefault()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-petalDark transition">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> Reset QR
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="setting-pay-qr" oninput="previewSelectedPaymentQr()" placeholder="Paste QR image URL or data:image/..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-sky-500">
+                <input type="file" id="setting-pay-qr-file" accept="image/*" onchange="handleSelectedPaymentQrUpload(event)" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-sky-50/50 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-sky-800">
+              </div>
+            </div>
+
+            <!-- Instant Live QR Preview -->
+            <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center gap-4">
+              <div id="owner-pay-qr-preview" class="w-24 h-24 shrink-0 rounded-xl bg-white border border-sky-100 p-1.5 flex items-center justify-center shadow-2xs"></div>
+              <div class="text-xs text-warmGray space-y-1">
+                <p class="font-bold text-cocoa text-sm">Instant QR Preview — <span id="owner-pay-preview-label" class="text-sky-700">GCash</span></p>
+                <p>Awtomatikong kino-compress ang na-upload na QR image sa ligtas na laki para mabilis magpakita sa Checkout at Order Receipt ng customer.</p>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-floppy-disk"></i> Save <span id="save-pay-btn-label">GCash</span> QR &amp; Details
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-rose-100 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <p class="font-display font-bold text-cocoa text-base">🌸 Fuzz &amp; Bloom Studio</p>
+        <p class="text-xs text-warmGray mt-0.5">Handmade Fuzzy Wire Bouquets, Souvenir Boxes, Ref Magnets &amp; Gift Finds • Bulaklak na Hindi Nalalanta</p>
+      </div>
+      <div class="text-xs text-warmGray">
+        <p>Open for Custom Colors, Ref Magnets, Gift Notes &amp; Bulk Event Orders 💌</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: PRODUCT DETAIL MODAL ==================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cocoa/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-rose-100 max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-blush/60 border-b border-rose-100 flex items-center justify-between">
+        <span id="modal-prod-category" class="px-3 py-1 rounded-full bg-white text-petalDark text-xs font-bold shadow-xs">Category</span>
+        <button type="button" onclick="closeProductModal()" class="w-9 h-9 rounded-full bg-white hover:bg-rose-100 text-cocoa flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+          <div class="sm:col-span-5 bg-gradient-to-b from-blush to-sage/50 rounded-2xl p-5 border border-rose-100 flex items-center justify-center">
+            <div id="modal-prod-visual" class="w-40 h-44 flex items-center justify-center"></div>
+          </div>
+
+          <div class="sm:col-span-7 space-y-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="modal-prod-tag" class="px-2.5 py-0.5 rounded-lg bg-sage text-leafDark text-xs font-semibold">Tag</span>
+              <span id="modal-prod-stock" class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">In Stock</span>
+            </div>
+            <h3 id="modal-prod-name" class="font-display font-bold text-2xl text-cocoa">Product Name</h3>
+            <p id="modal-prod-price" class="font-display font-bold text-2xl text-petalDark">₱0</p>
+
+            <div class="bg-blush/70 border border-rose-200/80 rounded-2xl p-4">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-petalDark block mb-1">
+                <i class="fa-solid fa-heart mr-1"></i> Sweet Caption / Details
+              </span>
+              <p id="modal-prod-caption" class="text-sm text-cocoa italic leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-cream p-4 rounded-2xl border border-stone-200/80 space-y-2">
+          <label for="modal-custom-note" class="block text-xs font-bold text-cocoa">
+            💌 Personal Dedication Note / Gift Card Message (Optional)
+          </label>
+          <input type="text" id="modal-custom-note" maxlength="140" placeholder="Hal. 'Happy Monthsary Mahal! Forever bloom tayo.' o 'Wedding Souvenir - Ana & Carlo'" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm focus:outline-none focus:border-petal">
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+          <div class="flex items-center justify-between sm:justify-start gap-3 bg-stone-100 px-3.5 py-2 rounded-2xl">
+            <span class="text-xs font-bold text-warmGray">Quantity:</span>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="adjustModalQty(-1)" class="w-8 h-8 rounded-xl bg-white hover:bg-blush text-cocoa font-bold shadow-2xs flex items-center justify-center">
+                <i class="fa-solid fa-minus text-xs"></i>
+              </button>
+              <span id="modal-qty-val" class="font-bold text-sm w-6 text-center">1</span>
+              <button type="button" onclick="adjustModalQty(1)" class="w-8 h-8 rounded-xl bg-white hover:bg-blush text-cocoa font-bold shadow-2xs flex items-center justify-center">
+                <i class="fa-solid fa-plus text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 flex-1">
+            <button id="modal-add-btn" type="button" onclick="modalAddToCart()" class="py-3 px-4 rounded-2xl bg-blush hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 border border-rose-200 text-petalDark font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-cart-plus"></i>
+              <span>Add to Cart</span>
+            </button>
+            <button id="modal-buy-btn" type="button" onclick="modalBuyNow()" class="py-3 px-4 rounded-2xl bg-petalDark hover:bg-rose-700 disabled:bg-stone-300 text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-200 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Buy Now</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
+  <div id="cart-drawer-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 hidden bg-cocoa/40 backdrop-blur-2xs transition-opacity"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-[60] h-full w-full max-w-md bg-cream shadow-2xl border-l border-rose-100 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 bg-white border-b border-rose-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-blush text-petalDark flex items-center justify-center">
+          <i class="fa-solid fa-bag-shopping"></i>
+        </span>
+        <div>
+          <h3 class="font-display font-bold text-lg text-cocoa">Your Basket</h3>
+          <p class="text-[11px] text-warmGray">Review items bago mag-checkout</p>
+        </div>
+      </div>
+      <button type="button" onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-rose-100 text-cocoa flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+    <div class="p-5 bg-white border-t border-rose-100 space-y-3">
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-warmGray font-medium">Subtotal</span>
+        <span id="cart-subtotal" class="font-display font-bold text-xl text-cocoa">₱0</span>
+      </div>
+      <button id="checkout-trigger-btn" type="button" onclick="openCheckoutModal()" class="w-full py-3.5 px-5 rounded-2xl bg-petalDark hover:bg-rose-700 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-rose-200 transition flex items-center justify-center gap-2">
+        <span>Proceed to Checkout</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MODAL 2: CHECKOUT MODAL ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-cocoa/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-rose-100 max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-blush/70 border-b border-rose-100 flex items-center justify-between">
+        <h3 class="font-display font-bold text-xl text-cocoa">Checkout Order</h3>
+        <button type="button" onclick="closeCheckoutModal()" class="w-9 h-9 rounded-full bg-white hover:bg-rose-100 text-cocoa flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="checkout-form" onsubmit="submitCustomerOrder(event)" class="p-6 overflow-y-auto space-y-4">
+        <div class="bg-sage/60 border border-emerald-200/80 rounded-2xl p-3.5 space-y-1">
+          <div class="flex justify-between text-xs font-bold text-cocoa">
+            <span>Order Summary (<span id="checkout-item-count">0</span> items)</span>
+            <span id="checkout-total-display" class="text-petalDark text-sm">₱0</span>
+          </div>
+          <p id="checkout-items-preview" class="text-[11px] text-warmGray line-clamp-2"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-cocoa mb-1">Full Name *</label>
+            <input type="text" id="cust-name" required placeholder="Juan Dela Cruz" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cocoa mb-1">Contact Number *</label>
+            <input type="tel" id="cust-phone" required placeholder="0917 123 4567" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-cocoa mb-1">Facebook Name / Messenger Link *</label>
+          <input type="text" id="cust-fb" required placeholder="fb.com/username o Pangalan sa FB para sa updates" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-cocoa mb-1">Delivery / Meetup Address *</label>
+          <textarea id="cust-address" required rows="2" placeholder="Complete house address, barangay, city, o preferred meetup spot" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-cocoa mb-1">Payment Method *</label>
+            <select id="cust-payment" onchange="toggleCheckoutOnlinePaymentPanel()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+              <option value="GCash">GCash</option>
+              <option value="Maya">Maya</option>
+              <option value="QR Ph / Bank Transfer">QR Ph / Bank Transfer</option>
+              <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+              <option value="Meetup">Meetup</option>
+            </select>
+          </div>
+          <!-- Event / Needed Date is shown ONLY when at least one item belongs to 'Potted Souvenir Boxes' -->
+          <div id="cust-event-date-wrapper" class="hidden">
+            <label class="block text-xs font-bold text-cocoa mb-1">Event / Needed Date (Souvenir)</label>
+            <input type="date" id="cust-date" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal">
+          </div>
+        </div>
+
+        <!-- Dynamic Online Payment QR, Account Details & Reference Number Panel -->
+        <div id="checkout-online-payment-panel" class="p-4 rounded-2xl bg-sky-50/90 border border-sky-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-qrcode text-sky-600"></i> <span id="checkout-pay-heading">GCash</span> Payment QR &amp; Details
+            </span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-sky-700 border border-sky-200">
+              Total: <span id="online-pay-checkout-amount">₱0</span>
+            </span>
+          </div>
+
+          <div class="bg-white rounded-xl p-3 border border-sky-100 flex flex-col sm:flex-row items-center gap-3.5">
+            <div id="checkout-qr-box" class="w-28 h-28 shrink-0 rounded-xl bg-sky-50/60 border border-sky-100 flex items-center justify-center p-1.5"></div>
+            <div class="text-xs space-y-1 flex-1 text-center sm:text-left">
+              <p class="text-cocoa"><strong>Account Name:</strong> <span id="checkout-pay-name">Fuzz &amp; Bloom Studio</span></p>
+              <p class="text-cocoa"><strong>Mobile / Account No.:</strong> <span id="checkout-pay-number" class="font-bold text-sky-800">09XX XXX XXXX</span></p>
+              <p class="text-[11px] text-warmGray">I-scan ang <span id="checkout-qr-method-label">GCash</span> QR code o i-send sa account details sa itaas.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1"><span id="checkout-ref-method-label">GCash</span> Reference Number (Optional)</label>
+            <input type="text" id="cust-payment-ref" maxlength="40" placeholder="Hal. 1004 5829 1120 (pwede ring i-send sa Messenger)" class="w-full px-3.5 py-2 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm focus:outline-none focus:border-sky-500">
+          </div>
+
+          <p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 leading-relaxed">
+            <strong>Paalala:</strong> Pakisend ang <strong>screenshot o Reference Number</strong> para sa <strong id="checkout-reminder-method">GCash</strong> sa aming Messenger/FB kasama ang Order ID mo upang ma-verify at masimulan agad ang paggawa ng order.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-cocoa mb-1">Overall Gift Note / Special Request</label>
+          <textarea id="cust-note" rows="2" placeholder="Ilagay ang message sa card o kulay ng wrapper/ribbon na gusto..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-petal"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-petalDark hover:bg-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-200 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Place Order Now</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ORDER CONFIRMATION RECEIPT ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-cocoa/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border border-emerald-200 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-leafDark flex items-center justify-center mx-auto text-2xl shadow-sm">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <div>
+        <span class="px-3 py-1 rounded-full bg-sage text-leafDark text-xs font-bold">Order Received!</span>
+        <h3 class="font-display font-bold text-2xl text-cocoa mt-2">Salamat sa Order Mo! 🌸</h3>
+        <p class="text-xs text-warmGray mt-1">Na-send na ang iyong order sa dashboard ng Fuzz &amp; Bloom Studio owner.</p>
+      </div>
+
+      <div id="receipt-details" class="bg-cream p-4 rounded-2xl border border-stone-200 text-left text-xs space-y-1.5"></div>
+
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <button type="button" onclick="copyOrderReceipt()" class="flex-1 py-2.5 px-4 rounded-xl bg-blush text-petalDark font-bold text-xs hover:bg-rose-100 transition">
+          <i class="fa-regular fa-copy mr-1"></i> Copy Order Summary
+        </button>
+        <button type="button" onclick="closeReceiptModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-cocoa text-white font-bold text-xs hover:bg-stone-700 transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: OWNER PIN LOGIN (NO DEFAULT PIN HINT) ==================== -->
+  <div id="pin-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-cocoa/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-blush text-petalDark flex items-center justify-center">
+            <i class="fa-solid fa-key"></i>
+          </span>
+          <h3 class="font-display font-bold text-lg text-cocoa">Owner Access</h3>
+        </div>
+        <button type="button" onclick="closePinModal()" class="w-8 h-8 rounded-full bg-stone-100 text-cocoa flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-warmGray">
+        Para lang sa shop owner ang pag-view ng incoming orders, pag-edit o pagdagdag ng produkto, at pag-set ng Online Payment QRs.
+      </p>
+
+      <form onsubmit="verifyOwnerPin(event)" class="space-y-3">
+        <input type="password" id="owner-pin-input" maxlength="8" required placeholder="Enter Owner PIN" class="w-full px-4 py-3 rounded-xl border border-stone-200 text-center text-lg font-bold tracking-widest focus:outline-none focus:border-petal">
+        <p id="pin-error-msg" class="text-xs text-rose-600 font-semibold hidden text-center">Maling PIN! Pakisubukan ulit.</p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-petalDark hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition">
+          Unlock Owner Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STORAGE KEYS & DEFAULT DATA ====================
+    const STORAGE_KEYS = {
+      PRODUCTS: 'fuzz_bloom_products_v3',
+      CART: 'fuzz_bloom_cart_v3',
+      ORDERS: 'fuzz_bloom_orders_v3',
+      OWNER_AUTH: 'fuzz_bloom_owner_auth_v3',
+      OWNER_PIN: 'fuzz_bloom_owner_pin_v3',
+      ONLINE_PAYMENTS: 'fuzz_bloom_online_payments_v3'
+    };
+
+    const DEFAULT_OWNER_PIN = '1234';
+    const PIN_HASH_SALT = 'fuzz_bloom_studio_pin_salt_v1:';
+    const CATEGORY_BOUQUET = 'Single-Stem Bouquets';
+    const CATEGORY_SOUVENIR = 'Potted Souvenir Boxes';
+    const CATEGORY_MAGNET = 'Fridge Magnet Flowers';
+    const CATEGORY_KEYCHAIN = 'Keychains & Charms';
+    const CATEGORY_STICKER = 'Stickers & Stationery';
+    const CATEGORY_LIFESTYLE = 'Lifestyle & Gift Items';
+
+    const BUILTIN_CATEGORIES = [
+      CATEGORY_BOUQUET,
+      CATEGORY_SOUVENIR,
+      CATEGORY_MAGNET,
+      CATEGORY_KEYCHAIN,
+      CATEGORY_STICKER,
+      CATEGORY_LIFESTYLE
+    ];
+
+    const ONLINE_PAYMENT_METHODS = ['GCash', 'Maya', 'QR Ph / Bank Transfer'];
+
+    const DEFAULT_ONLINE_PAYMENTS = {
+      'GCash': {
+        accountName: 'Fuzz & Bloom Studio',
+        number: '09XX XXX XXXX',
+        qrUrl: ''
+      },
+      'Maya': {
+        accountName: 'Fuzz & Bloom Studio',
+        number: '09XX XXX XXXX',
+        qrUrl: ''
+      },
+      'QR Ph / Bank Transfer': {
+        accountName: 'Fuzz & Bloom Studio',
+        number: 'QR Ph / Bank Account Details',
+        qrUrl: ''
+      }
+    };
+
+    // Exact 8 core Fuzz & Bloom Studio catalog items (6 Single-Stem Bouquets + 2 Potted Souvenir Boxes)
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'prod-1',
+        name: 'Fuzzy Rose Bouquet',
+        category: CATEGORY_BOUQUET,
+        price: 149,
+        colorTheme: 'pink',
+        tag: 'Classic Rose Stem',
+        stock: 'In Stock',
+        photoUrl: '',
+        caption: 'Soft fuzzy wire rose stem wrapped neatly for sweet surprises, monthsaries, at paalala na hindi nalalanta ang pagmamahal mo. 🌹💗'
+      },
+      {
+        id: 'prod-2',
+        name: 'Sunny Sunflower Stem',
+        category: CATEGORY_BOUQUET,
+        price: 159,
+        colorTheme: 'sunflower',
+        tag: 'Sunshine & Cheer',
+        stock: 'In Stock',
+        photoUrl: '',
+        caption: 'Bright golden-brown fuzzy sunflower stem para magdala ng warmth at good vibes kay crush, bestie, o sa desk mo. 🌻☀️'
+      },
+      {
+        id: 'prod-3',
+        name: 'Pastel Tulip Stem',
+        category: CATEGORY_BOUQUET,
+        price: 159,
+        colorTheme: 'pink-white',
+        tag: 'Soft & Aesthetic',
+        stock: 'In Stock',
+        photoUrl: '',
+        caption: 'Charming pastel tulip stem na gawa sa malambot na chenille stem—cute pang-regalo o pang-study table aesthetic. 🌷✨'
+      },
+      {
+        id: 'prod-4',
+        name: 'Sky Daisy Stem',
+        category: CATEGORY_BOUQUET,
+        price: 149,
+        colorTheme: 'blue',
+        tag: 'Fresh & Calm',
+        stock: 'In Stock',
+        photoUrl: '',
+        caption: 'Cheerful sky-accented daisy stem na magaan sa mata at puno ng sweet energy para sa kahit anong okasyon. 🌼💙'
+      },
+      {
+        id: 'prod-5',
+        name: 'Velvet Peony Stem',
+        category: CATEGORY_BOUQUET,
+        price: 169,
+        colorTheme: 'purple',
+        tag: 'Full & Lush Bloom',
+        stock: 'In Stock',
+        photoUrl: '',
+        caption: 'Lush, layered fuzzy peony stem with a dreamy touch—ideal pang-gift sa taong sobrang pinapahalagahan mo. 🌸💜'
+      },
+      {
+        id: 'prod-6',
+        name: 'Lavender Bud Stem',
+        category: CATEGORY_BOUQUET,
+        price: 149,
+        colorTheme: 'green',
+        tag: 'Cozy & Sweet',
+        stock: 'In Stock',
+        photoUrl: '',
+        caption: 'Sweet pastel bud stem with fresh green leaves—simple, heartfelt, at pang-matagalang keepsake na hindi nalalanta. 🌿💚'
+      },
+      {
+        id: 'prod-7',
+        name: 'Blossom Heart-Lace Souvenir Box',
+        category: CATEGORY_SOUVENIR,
+        price: 249,
+        colorTheme: 'pink',
+        tag: 'Heart-Lace Display Box',
+        stock: 'In Stock',
+        photoUrl: '',
+        caption: 'Potted fuzzy bloom naka-display sa clear heart-lace souvenir box! Perfect pang-Wedding, Debut, Birthday, o Baptism giveaways. 🎁🌸'
+      },
+      {
+        id: 'prod-8',
+        name: 'Sunbeam Keepsake Box',
+        category: CATEGORY_SOUVENIR,
+        price: 269,
+        colorTheme: 'sunflower',
+        tag: 'Heart-Lace Display Box',
+        stock: 'In Stock',
+        photoUrl: '',
+        caption: 'Sunny potted keepsake sa clear heart-lace box—ready to gift na souvenir para sa celebrations, events, at special milestones. 🌻🎁'
+      }
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: 'ORD-1001',
+        createdAt: 'Nov 28, 2026 • 2:15 PM',
+        customerName: 'Alyssa Mae Santos',
+        contactNumber: '0917 845 2210',
+        fbLink: 'fb.com/alyssamae.s',
+        address: 'Block 4 Lot 12, Sampaguita St., Caloocan City',
+        paymentMethod: 'GCash',
+        paymentRef: 'GC-90218834',
+        neededDate: '2026-12-05',
+        giftNote: 'Happy Anniversary Love! Hindi nalalanta gaya natin 💕',
+        status: 'Preparing',
+        items: [
+          { productId: 'prod-3', name: 'Pastel Tulip Stem', price: 159, qty: 1, itemNote: 'With heart sticker please' },
+          { productId: 'prod-8', name: 'Sunbeam Keepsake Box', price: 269, qty: 1, itemNote: '' }
+        ],
+        total: 428
+      }
+    ];
+
+    // Quick templates for adding flowers or "other products" in Owner Mode
+    const PRODUCT_PRESETS = {
+      magnet: {
+        name: 'Sunny Daisy Fridge Magnet Flower',
+        category: CATEGORY_MAGNET,
+        price: 99,
+        stock: 'In Stock',
+        tag: 'Magnetic Ref Decor',
+        colorTheme: 'magnet-sunflower',
+        caption: 'Cute magnetic fuzzy flower para sa ref, metal cabinet, o memos mo! Hindi nalalanta at laging nagpapasaya sa kusina o workspace. 🧲🌻'
+      },
+      keychain: {
+        name: 'Fuzzy Bow & Blossom Keychain',
+        category: CATEGORY_KEYCHAIN,
+        price: 89,
+        stock: 'In Stock',
+        tag: 'Bag & Pouch Charm',
+        colorTheme: 'pink',
+        caption: 'Lightweight at cute keychain charm na pwedeng isabit sa bag, sling, airpods case, o keys mo araw-araw. 🎀🔑'
+      },
+      sticker: {
+        name: 'Botanical & Kawaii Die-Cut Sticker Pack (8 pcs)',
+        category: CATEGORY_STICKER,
+        price: 75,
+        stock: 'In Stock',
+        tag: 'Water-Resistant Matte',
+        colorTheme: 'green',
+        caption: 'Set ng 8 cute die-cut stickers para sa journal, tumbler, laptop, o phone case—perfect add-on sa gift orders! ✨🌿'
+      },
+      totebag: {
+        name: 'Minimalist Cream Canvas Tote Bag',
+        category: CATEGORY_LIFESTYLE,
+        price: 189,
+        stock: 'In Stock',
+        tag: 'Everyday Carry',
+        colorTheme: 'pink-white',
+        caption: 'Matibay at stylish canvas tote bag na sakto para sa errands, books, flowers, at daily essentials mo. 👜🤍'
+      },
+      candle: {
+        name: 'Vanilla Bloom Scented Candle Gift Set',
+        category: CATEGORY_LIFESTYLE,
+        price: 299,
+        stock: 'Low Stock',
+        tag: 'Cozy Gift Box',
+        colorTheme: 'purple',
+        caption: 'Warm, relaxing scented candle na naka-gift box—great pang-self-care night, birthday gift, o housewarming present. 🕯️💜'
+      }
+    };
+
+    // ==================== SAFE LOCALSTORAGE HELPERS ====================
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (err) {
+        console.warn('Storage write skipped:', err);
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (err) {
+        console.warn('Storage remove skipped:', err);
+      }
+    }
+
+    function normalizeCategoryValue(rawCategory) {
+      const val = String(rawCategory || '').trim();
+      if (!val) return CATEGORY_BOUQUET;
+      if (val === CATEGORY_SOUVENIR || val === 'souvenir') return CATEGORY_SOUVENIR;
+      if (val === 'bouquet') return CATEGORY_BOUQUET;
+      return val;
+    }
+
+    function normalizeStockValue(rawStock) {
+      const val = String(rawStock || '').trim();
+      if (val === 'Available') return 'In Stock';
+      if (val === 'Sold Out') return 'Out of Stock';
+      if (['In Stock', 'Low Stock', 'Out of Stock'].includes(val)) return val;
+      return 'In Stock';
+    }
+
+    // ==================== APPLICATION STATE ====================
+    let products = [];
+    let cart = [];
+    let orders = [];
+    let ownerPinHash = '';
+    let onlinePaymentsConfig = JSON.parse(JSON.stringify(DEFAULT_ONLINE_PAYMENTS));
+    let selectedSettingsMethod = 'GCash';
+    let isOwnerLoggedIn = false;
+    let currentCategoryFilter = 'all';
+    let activeModalProductId = null;
+    let activeModalQty = 1;
+    let lastReceiptText = '';
+
+    // Clean synchronous fallback digest for PIN validation
+    function syncPinFallbackDigest(saltedText) {
+      let h1 = 0xdeadbeef;
+      let h2 = 0x41c6ce57;
+      for (let i = 0; i < saltedText.length; i++) {
+        const ch = saltedText.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      const combined = ((h2 >>> 0) * 4294967296) + (h1 >>> 0);
+      return 'fbhash_' + combined.toString(16).padStart(16, '0');
+    }
+
+    // SHA-256 PIN hash helper using crypto.subtle with synchronous fallback
+    async function hashPinValue(pinText) {
+      const normalized = String(pinText || '').trim();
+      const salted = PIN_HASH_SALT + normalized;
+      try {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const encoded = new TextEncoder().encode(salted);
+          const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return 'sha256_' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (err) {
+        console.warn('SubtleCrypto unavailable, using synchronous fallback:', err);
+      }
+      return syncPinFallbackDigest(salted);
+    }
+
+    async function initApp() {
+      await loadState();
+      renderHeroIllustrations();
+      renderCategoryFilterPills();
+      renderStorefront();
+      updateCartBadge();
+      updateOwnerUIState();
+      syncAddProductCategorySelect();
+      populateOnlinePaymentSettingsForm(selectedSettingsMethod);
+    }
+
+    async function loadState() {
+      const defaultPinHash = await hashPinValue(DEFAULT_OWNER_PIN);
+      try {
+        const rawProducts = safeGetStorage(STORAGE_KEYS.PRODUCTS);
+        const rawCart = safeGetStorage(STORAGE_KEYS.CART);
+        const rawOrders = safeGetStorage(STORAGE_KEYS.ORDERS);
+        const rawAuth = safeGetStorage(STORAGE_KEYS.OWNER_AUTH);
+        const rawPinStored = safeGetStorage(STORAGE_KEYS.OWNER_PIN);
+        const rawOnlinePayments = safeGetStorage(STORAGE_KEYS.ONLINE_PAYMENTS);
+
+        products = rawProducts ? JSON.parse(rawProducts) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        cart = rawCart ? JSON.parse(rawCart) : [];
+        orders = rawOrders ? JSON.parse(rawOrders) : JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+        isOwnerLoggedIn = rawAuth === 'true';
+
+        if (typeof rawPinStored === 'string' && rawPinStored.trim()) {
+          const trimmedPin = rawPinStored.trim();
+          ownerPinHash = (trimmedPin.startsWith('sha256_') || trimmedPin.startsWith('fbhash_'))
+            ? trimmedPin
+            : await hashPinValue(trimmedPin);
+        } else {
+          ownerPinHash = defaultPinHash;
+        }
+
+        const parsedPay = rawOnlinePayments ? JSON.parse(rawOnlinePayments) : null;
+        onlinePaymentsConfig = JSON.parse(JSON.stringify(DEFAULT_ONLINE_PAYMENTS));
+        if (parsedPay && typeof parsedPay === 'object') {
+          ONLINE_PAYMENT_METHODS.forEach(method => {
+            if (parsedPay[method] && typeof parsedPay[method] === 'object') {
+              onlinePaymentsConfig[method] = {
+                accountName: String(parsedPay[method].accountName || DEFAULT_ONLINE_PAYMENTS[method].accountName),
+                number: String(parsedPay[method].number || DEFAULT_ONLINE_PAYMENTS[method].number),
+                qrUrl: parsedPay[method].qrUrl ? String(parsedPay[method].qrUrl) : ''
+              };
+            }
+          });
+        }
+
+        if (!Array.isArray(products) || products.length === 0) {
+          products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        } else {
+          products = products.map((p, idx) => ({
+            id: p.id || ('prod-' + (idx + 1)),
+            name: String(p.name || 'Handmade Item'),
+            category: normalizeCategoryValue(p.category),
+            price: Number(p.price) > 0 ? Number(p.price) : 149,
+            colorTheme: p.colorTheme || 'pink',
+            tag: String(p.tag || normalizeCategoryValue(p.category)),
+            stock: normalizeStockValue(p.stock),
+            photoUrl: p.photoUrl ? String(p.photoUrl) : '',
+            caption: String(p.caption || 'Handcrafted keepsake from Fuzz & Bloom Studio.')
+          }));
+        }
+
+        if (!Array.isArray(cart)) {
+          cart = [];
+        } else {
+          cart = cart.map(item => ({
+            ...item,
+            category: normalizeCategoryValue(item.category),
+            price: Number(item.price) > 0 ? Number(item.price) : 149,
+            qty: Number(item.qty) > 0 ? Number(item.qty) : 1
+          }));
+        }
+
+        if (!Array.isArray(orders)) {
+          orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+        }
+      } catch (err) {
+        console.error('State recovery fallback:', err);
+        products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        cart = [];
+        orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+        ownerPinHash = defaultPinHash;
+        onlinePaymentsConfig = JSON.parse(JSON.stringify(DEFAULT_ONLINE_PAYMENTS));
+        isOwnerLoggedIn = false;
+      }
+
+      saveProducts();
+      saveOrders();
+      saveOnlinePaymentsConfig();
+      safeSetStorage(STORAGE_KEYS.OWNER_PIN, ownerPinHash);
+    }
+
+    function saveProducts() {
+      safeSetStorage(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    }
+
+    function saveCart() {
+      safeSetStorage(STORAGE_KEYS.CART, JSON.stringify(cart));
+      updateCartBadge();
+    }
+
+    function saveOrders() {
+      safeSetStorage(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    }
+
+    function saveOnlinePaymentsConfig() {
+      safeSetStorage(STORAGE_KEYS.ONLINE_PAYMENTS, JSON.stringify(onlinePaymentsConfig));
+    }
+
+    // ==================== HELPER CHECKS ====================
+    // Souvenir-only Event Date check: true ONLY when at least one item belongs to 'Potted Souvenir Boxes'
+    function checkoutHasSouvenirBox() {
+      return cart.some(item => {
+        const itemCat = item.category || (products.find(p => p.id === item.productId)?.category);
+        return normalizeCategoryValue(itemCat) === CATEGORY_SOUVENIR;
+      });
+    }
+
+    function isOnlinePaymentMethod(method) {
+      return ONLINE_PAYMENT_METHODS.includes(method);
+    }
+
+    function getPaymentDetails(method) {
+      const defaults = DEFAULT_ONLINE_PAYMENTS[method] || DEFAULT_ONLINE_PAYMENTS['GCash'];
+      const saved = onlinePaymentsConfig[method] || {};
+      return {
+        accountName: saved.accountName || defaults.accountName,
+        number: saved.number || defaults.number,
+        qrUrl: saved.qrUrl !== undefined ? String(saved.qrUrl) : ''
+      };
+    }
+
+    function getAllCategories() {
+      const merged = [...BUILTIN_CATEGORIES];
+      products.forEach(p => {
+        const cat = normalizeCategoryValue(p.category);
+        if (!merged.includes(cat)) {
+          merged.push(cat);
+        }
+      });
+      return merged;
+    }
+
+    // ==================== INLINE SVG ARTWORK & QR FALLBACK ====================
+    function getFlowerSVG(category, colorTheme = 'pink') {
+      const palettes = {
+        green: { petal: '#A8E69D', petalShade: '#84CC78', center: '#FFFDF7', wrap: '#CBEFBE', wrapAccent: '#7CC474', ribbon: '#68A691' },
+        blue: { petal: '#5BB5E5', petalShade: '#3896C9', center: '#FFE082', wrap: '#DCEEFB', wrapAccent: '#4682B4', ribbon: '#5B9BD5' },
+        purple: { petal: '#B39DDB', petalShade: '#9575CD', center: '#FFF59D', wrap: '#EDE7F6', wrapAccent: '#9575CD', ribbon: '#BA68C8' },
+        sunflower: { petal: '#FFCA28', petalShade: '#F59E0B', center: '#5D4037', wrap: '#FEF3C7', wrapAccent: '#D97706', ribbon: '#F59E0B' },
+        'pink-white': { petal: '#F8BBD0', petalShade: '#F48FB1', center: '#FFE082', wrap: '#FCE4EC', wrapAccent: '#F06292', ribbon: '#EC407A' },
+        pink: { petal: '#F48FB1', petalShade: '#EC407A', center: '#FFE082', wrap: '#FCE4EC', wrapAccent: '#E17A93', ribbon: '#E17A93' },
+        'magnet-pink': { petal: '#F48FB1', petalShade: '#EC407A', center: '#FFE082', wrap: '#FCE4EC', wrapAccent: '#E17A93', ribbon: '#0284C7' },
+        'magnet-sunflower': { petal: '#FFCA28', petalShade: '#F59E0B', center: '#5D4037', wrap: '#FEF3C7', wrapAccent: '#D97706', ribbon: '#0284C7' }
+      };
+      const c = palettes[colorTheme] || palettes.pink;
+
+      if (category === CATEGORY_SOUVENIR) {
+        return `
+          <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-sm" fill="none">
+            <rect x="24" y="14" width="72" height="114" rx="8" fill="#FFFFFF" fill-opacity="0.72" stroke="#E5E7EB" stroke-width="2"/>
+            <path d="M28 18H92V124H28V18Z" stroke="#F9A8D4" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <path d="M60 18C57 14 52 15 52 19C52 22 60 27 60 27C60 27 68 22 68 19C68 15 63 14 60 18Z" fill="#F48FB1"/>
+            <path d="M60 66V92" stroke="#5E8B7E" stroke-width="4.5" stroke-linecap="round"/>
+            <ellipse cx="47" cy="82" rx="10" ry="5" transform="rotate(-22 47 82)" fill="#6FA37E"/>
+            <ellipse cx="73" cy="82" rx="10" ry="5" transform="rotate(22 73 82)" fill="#6FA37E"/>
+            <g transform="translate(60, 52)">
+              <circle cx="0" cy="-14" r="8" fill="${c.petal}"/>
+              <circle cx="13" cy="-4" r="8" fill="${c.petalShade}"/>
+              <circle cx="8" cy="12" r="8" fill="${c.petal}"/>
+              <circle cx="-8" cy="12" r="8" fill="${c.petalShade}"/>
+              <circle cx="-13" cy="-4" r="8" fill="${c.petal}"/>
+              <circle cx="0" cy="0" r="7" fill="${c.center}"/>
+            </g>
+            <path d="M36 92H84L79 120H41L36 92Z" fill="#795548"/>
+            <rect x="35" y="89" width="50" height="6" rx="3" fill="#FFFDF9" stroke="#E5D5C5"/>
+          </svg>
+        `;
+      }
+
+      if (category === CATEGORY_MAGNET || String(colorTheme).startsWith('magnet-')) {
+        return `
+          <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-sm" fill="none">
+            <rect x="26" y="18" width="68" height="104" rx="16" fill="#FFFFFF" fill-opacity="0.85" stroke="#BAE6FD" stroke-width="2"/>
+            <path d="M60 62V84" stroke="#5E8B7E" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="71" cy="74" rx="9" ry="4.5" transform="rotate(22 71 74)" fill="#6FA37E"/>
+            <g transform="translate(60, 46)">
+              <circle cx="0" cy="-14" r="8" fill="${c.petal}"/>
+              <circle cx="13" cy="-4" r="8" fill="${c.petalShade}"/>
+              <circle cx="8" cy="12" r="8" fill="${c.petal}"/>
+              <circle cx="-8" cy="12" r="8" fill="${c.petalShade}"/>
+              <circle cx="-13" cy="-4" r="8" fill="${c.petal}"/>
+              <circle cx="0" cy="0" r="6.5" fill="${c.center}"/>
+            </g>
+            <rect x="40" y="88" width="40" height="22" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+            <path d="M48 95V101C48 104.3 50.7 107 54 107H66C69.3 107 72 104.3 72 101V95" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="46" y="92" width="5" height="5" rx="1" fill="#EF4444"/>
+            <rect x="69" y="92" width="5" height="5" rx="1" fill="#3B82F6"/>
+          </svg>
+        `;
+      }
+
+      if (category === CATEGORY_KEYCHAIN) {
+        return `
+          <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-sm" fill="none">
+            <circle cx="60" cy="28" r="11" stroke="#78716C" stroke-width="4"/>
+            <path d="M60 39V54" stroke="#A8A29E" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="30" y="54" width="60" height="64" rx="20" fill="${c.wrap}" stroke="${c.wrapAccent}" stroke-width="2"/>
+            <circle cx="60" cy="84" r="17" fill="${c.petal}"/>
+            <circle cx="60" cy="84" r="7" fill="${c.center}"/>
+            <path d="M46 62L60 70L74 62" stroke="${c.ribbon}" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      if (category === CATEGORY_STICKER || category === CATEGORY_LIFESTYLE) {
+        return `
+          <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-sm" fill="none">
+            <rect x="24" y="24" width="72" height="92" rx="18" fill="${c.wrap}" stroke="${c.wrapAccent}" stroke-width="2"/>
+            <path d="M44 44H76" stroke="${c.ribbon}" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(60, 76)">
+              <circle cx="0" cy="-12" r="7" fill="${c.petal}"/>
+              <circle cx="11" cy="-3" r="7" fill="${c.petalShade}"/>
+              <circle cx="7" cy="10" r="7" fill="${c.petal}"/>
+              <circle cx="-7" cy="10" r="7" fill="${c.petalShade}"/>
+              <circle cx="-11" cy="-3" r="7" fill="${c.petal}"/>
+              <circle cx="0" cy="0" r="6" fill="${c.center}"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-sm" fill="none">
+          <path d="M60 54V92" stroke="#5E8B7E" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="73" cy="76" rx="11" ry="5.5" transform="rotate(24 73 76)" fill="#6FA37E"/>
+          <g transform="translate(60, 40)">
+            <circle cx="0" cy="-15" r="8.5" fill="${c.petal}"/>
+            <circle cx="14" cy="-5" r="8.5" fill="${c.petalShade}"/>
+            <circle cx="9" cy="12" r="8.5" fill="${c.petal}"/>
+            <circle cx="-9" cy="12" r="8.5" fill="${c.petalShade}"/>
+            <circle cx="-14" cy="-5" r="8.5" fill="${c.petal}"/>
+            <circle cx="0" cy="0" r="7" fill="${c.center}"/>
+          </g>
+          <path d="M34 78L60 92L86 78L76 126H44L34 78Z" fill="${c.wrap}" stroke="${c.wrapAccent}" stroke-width="1.5"/>
+          <path d="M46 92L60 100L74 92" stroke="${c.ribbon}" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="98" r="4" fill="${c.ribbon}"/>
+        </svg>
+      `;
+    }
+
+    function getProductVisualHTML(product) {
+      if (product && product.photoUrl && product.photoUrl.trim()) {
+        const safeUrl = escapeHTML(product.photoUrl.trim());
+        const fallbackSvg = getFlowerSVG(product.category, product.colorTheme).replace(/"/g, '&quot;');
+        return `<img src="${safeUrl}" alt="${escapeHTML(product.name)}" class="w-full h-full object-cover rounded-2xl" onerror="this.outerHTML = '${fallbackSvg}'">`;
+      }
+      return getFlowerSVG(product.category, product.colorTheme);
+    }
+
+    function getFallbackQrSVG(methodLabel = 'QR PAY') {
+      const shortLabel = escapeHTML(methodLabel.split('/')[0].trim().toUpperCase().slice(0, 7) || 'QR PAY');
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full" fill="none">
+          <rect width="100" height="100" rx="10" fill="#FFFFFF"/>
+          <rect x="10" y="10" width="26" height="26" rx="4" stroke="#0284C7" stroke-width="5"/>
+          <rect x="18" y="18" width="10" height="10" rx="2" fill="#0284C7"/>
+          <rect x="64" y="10" width="26" height="26" rx="4" stroke="#0284C7" stroke-width="5"/>
+          <rect x="72" y="18" width="10" height="10" rx="2" fill="#0284C7"/>
+          <rect x="10" y="64" width="26" height="26" rx="4" stroke="#0284C7" stroke-width="5"/>
+          <rect x="18" y="72" width="10" height="10" rx="2" fill="#0284C7"/>
+          <rect x="44" y="14" width="6" height="6" fill="#0F172A"/>
+          <rect x="44" y="26" width="6" height="12" fill="#0F172A"/>
+          <rect x="14" y="44" width="12" height="6" fill="#0F172A"/>
+          <rect x="34" y="44" width="18" height="6" fill="#0F172A"/>
+          <rect x="58" y="44" width="8" height="14" fill="#0F172A"/>
+          <rect x="74" y="44" width="16" height="6" fill="#0F172A"/>
+          <rect x="44" y="56" width="8" height="16" fill="#0F172A"/>
+          <rect x="66" y="64" width="24" height="6" fill="#0F172A"/>
+          <rect x="44" y="80" width="20" height="8" fill="#0F172A"/>
+          <rect x="72" y="76" width="18" height="12" fill="#0284C7" fill-opacity="0.25" stroke="#0284C7" stroke-width="2"/>
+          <text x="50" y="53" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#0284C7">${shortLabel}</text>
+        </svg>
+      `;
+    }
+
+    function renderPaymentQrInto(containerId, sizeClass = 'w-24 h-24', method = 'GCash', overrideSource = null) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const details = getPaymentDetails(method);
+      const qrSource = overrideSource !== null ? String(overrideSource || '').trim() : String(details.qrUrl || '').trim();
+      if (!qrSource) {
+        box.innerHTML = `<div class="${sizeClass}">${getFallbackQrSVG(method)}</div>`;
+        return;
+      }
+      const fallbackHtml = getFallbackQrSVG(method).replace(/"/g, '&quot;');
+      box.innerHTML = `<img src="${escapeHTML(qrSource)}" alt="${escapeHTML(method)} QR Code" class="${sizeClass} object-contain rounded-lg" onerror="this.parentElement.innerHTML = '${fallbackHtml}'">`;
+    }
+
+    function renderHeroIllustrations() {
+      const h1 = document.getElementById('hero-svg-1');
+      const h2 = document.getElementById('hero-svg-2');
+      if (h1) h1.innerHTML = getFlowerSVG(CATEGORY_BOUQUET, 'pink');
+      if (h2) h2.innerHTML = getFlowerSVG(CATEGORY_SOUVENIR, 'sunflower');
+    }
+
+    // ==================== STOREFRONT FILTER, SEARCH, SORT & RENDER ====================
+    function renderCategoryFilterPills() {
+      const container = document.getElementById('category-filter-pills');
+      if (!container) return;
+
+      const visibleCategories = getAllCategories().filter(cat => {
+        if (cat === CATEGORY_BOUQUET || cat === CATEGORY_SOUVENIR) return true;
+        return products.some(p => normalizeCategoryValue(p.category) === cat) || currentCategoryFilter === cat;
+      });
+
+      const allPillActive = currentCategoryFilter === 'all';
+      let html = `
+        <button type="button" onclick="setCategoryFilter('all')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${allPillActive ? 'bg-cocoa text-white shadow-sm' : 'bg-white border border-stone-200 text-cocoa hover:bg-blush'}">
+          Lahat (<span id="count-all">${products.length}</span>)
+        </button>
+      `;
+
+      visibleCategories.forEach((cat, idx) => {
+        const isActive = currentCategoryFilter === cat;
+        const icon = cat === CATEGORY_BOUQUET
+          ? '💐'
+          : cat === CATEGORY_SOUVENIR
+            ? '🎁'
+            : cat === CATEGORY_MAGNET
+              ? '🧲'
+              : cat === CATEGORY_KEYCHAIN
+                ? '🔑'
+                : cat === CATEGORY_STICKER
+                  ? '✨'
+                  : '🛍️';
+        const activeStyle = cat === CATEGORY_SOUVENIR
+          ? 'bg-leafDark text-white shadow-sm'
+          : cat === CATEGORY_MAGNET
+            ? 'bg-sky-600 text-white shadow-sm'
+            : 'bg-petalDark text-white shadow-sm';
+        const inactiveStyle = cat === CATEGORY_SOUVENIR
+          ? 'bg-white border border-emerald-200 text-leafDark hover:bg-sage'
+          : cat === CATEGORY_MAGNET
+            ? 'bg-white border border-sky-200 text-sky-800 hover:bg-sky-50'
+            : 'bg-white border border-rose-200 text-cocoa hover:bg-blush';
+
+        html += `
+          <button type="button" onclick="setCategoryFilterByIndex(${idx})" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${isActive ? activeStyle : inactiveStyle}">
+            ${icon} ${escapeHTML(cat)}
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+      window.__visibleStoreCategories = visibleCategories;
+    }
+
+    function setCategoryFilterByIndex(idx) {
+      const list = window.__visibleStoreCategories || [];
+      if (list[idx]) {
+        setCategoryFilter(list[idx]);
+      }
+    }
+
+    function setCategoryFilter(category) {
+      currentCategoryFilter = category;
+      renderCategoryFilterPills();
+      renderStorefront();
+    }
+
+    function renderStorefront() {
+      const searchQuery = (document.getElementById('store-search-input')?.value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('store-sort-select')?.value || 'default';
+
+      const filtered = products.filter(p => {
+        if (currentCategoryFilter !== 'all' && normalizeCategoryValue(p.category) !== currentCategoryFilter) {
+          return false;
+        }
+        if (!searchQuery) return true;
+        return (
+          p.name.toLowerCase().includes(searchQuery) ||
+          (p.caption || '').toLowerCase().includes(searchQuery) ||
+          (p.tag || '').toLowerCase().includes(searchQuery) ||
+          normalizeCategoryValue(p.category).toLowerCase().includes(searchQuery)
+        );
+      });
+
+      if (sortBy === 'price-asc') {
+        filtered.sort((a, b) => Number(a.price) - Number(b.price));
+      } else if (sortBy === 'price-desc') {
+        filtered.sort((a, b) => Number(b.price) - Number(a.price));
+      } else if (sortBy === 'name-asc') {
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      const countAllEl = document.getElementById('count-all');
+      if (countAllEl) countAllEl.textContent = filtered.length;
+
+      const groupsContainer = document.getElementById('dynamic-catalog-groups');
+      if (!groupsContainer) return;
+
+      if (filtered.length === 0) {
+        groupsContainer.innerHTML = `
+          <div class="bg-white rounded-3xl p-10 text-center border border-rose-100 text-xs sm:text-sm text-warmGray">
+            Walang tugmang item sa filter o search na ito.
+          </div>
+        `;
+        return;
+      }
+
+      const groupsMap = new Map();
+      filtered.forEach(item => {
+        const cat = normalizeCategoryValue(item.category);
+        if (!groupsMap.has(cat)) groupsMap.set(cat, []);
+        groupsMap.get(cat).push(item);
+      });
+
+      let html = '';
+      groupsMap.forEach((items, cat) => {
+        const isSouvenir = cat === CATEGORY_SOUVENIR;
+        const isMagnet = cat === CATEGORY_MAGNET;
+
+        let headerBlock = `
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-9 h-9 rounded-xl ${isMagnet ? 'bg-sky-50 border-sky-200 text-sky-700' : 'bg-blush border-rose-200 text-petalDark'} border flex items-center justify-center">
+              <i class="fa-solid ${isMagnet ? 'fa-magnet' : cat === CATEGORY_KEYCHAIN ? 'fa-key' : 'fa-seedling'}"></i>
+            </span>
+            <div>
+              <h4 class="font-display font-bold text-xl text-cocoa">${escapeHTML(cat)}</h4>
+              <p class="text-xs text-warmGray">${
+                isMagnet
+                  ? 'Magnetic flower para sa ref, metal cabinet, o desk notes • Cute & durable keepsake'
+                  : cat === CATEGORY_BOUQUET
+                    ? 'Handmade fuzzy wire stems • Pang-monthsary, birthday, graduation, o "just because" gift'
+                    : 'Handpicked & handcrafted items para sa everyday gifts, accessories, at celebrations'
+              }</p>
+            </div>
+          </div>
+        `;
+
+        if (isSouvenir) {
+          headerBlock = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 bg-sage/60 p-4 rounded-2xl border border-emerald-200/80">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-white border border-emerald-200 flex items-center justify-center text-leafDark shadow-sm shrink-0">
+                  <i class="fa-solid fa-box-open"></i>
+                </span>
+                <div>
+                  <h4 class="font-display font-bold text-xl text-cocoa">${escapeHTML(cat)} (Clear Heart-Lace Box)</h4>
+                  <p class="text-xs text-warmGray">May velvet pot at clear heart-lace display box • Ideal pang-<strong>Wedding, Birthday, Baptism/Christening, at Debut Souvenirs</strong>!</p>
+                </div>
+              </div>
+              <span class="self-start sm:self-center px-3 py-1 rounded-full bg-white text-leafDark text-xs font-bold border border-emerald-200">
+                ✨ Clear Heart-Lace Box
+              </span>
+            </div>
+          `;
+        }
+
+        html += `
+          <div>
+            ${headerBlock}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${items.map(p => createProductCardHTML(p)).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      groupsContainer.innerHTML = html;
+    }
+
+    function createProductCardHTML(product) {
+      const normalizedStock = normalizeStockValue(product.stock);
+      const isOutOfStock = normalizedStock === 'Out of Stock';
+      const isLowStock = normalizedStock === 'Low Stock';
+      const isSouvenir = product.category === CATEGORY_SOUVENIR;
+      const isMagnet = product.category === CATEGORY_MAGNET;
+      const badgeBg = isSouvenir
+        ? 'bg-sage text-leafDark border-emerald-200'
+        : isMagnet
+          ? 'bg-sky-50 text-sky-800 border-sky-200'
+          : 'bg-blush text-petalDark border-rose-200';
+
+      const stockBadgeClass = isOutOfStock
+        ? 'bg-rose-100 text-rose-700'
+        : isLowStock
+          ? 'bg-amber-100 text-amber-800 border border-amber-200'
+          : 'bg-white text-emerald-700 border border-emerald-100';
+
+      return `
+        <div class="group bg-white rounded-3xl border border-rose-100/90 shadow-sm hover:shadow-xl hover:shadow-rose-100/60 transition-all duration-300 flex flex-col overflow-hidden">
+          <div onclick="openProductModal('${product.id}')" class="cursor-pointer relative bg-gradient-to-b ${isSouvenir ? 'from-sage/60 to-cream' : isMagnet ? 'from-sky-50/70 to-cream' : 'from-blush/70 to-cream'} p-5 pt-6 flex flex-col items-center justify-center border-b border-rose-100/60">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeBg}">
+                ${escapeHTML(product.tag || product.category)}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stockBadgeClass}">
+                ${escapeHTML(normalizedStock)}
+              </span>
+            </div>
+
+            <div class="w-36 h-40 my-1 group-hover:scale-105 transition-transform duration-300 flex items-center justify-center">
+              ${getProductVisualHTML(product)}
+            </div>
+
+            <span class="text-[11px] text-warmGray group-hover:text-petalDark font-medium mt-1 flex items-center gap-1">
+              <i class="fa-regular fa-eye"></i> Click to view full caption &amp; add note
+            </span>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h5 onclick="openProductModal('${product.id}')" class="cursor-pointer font-display font-bold text-lg text-cocoa group-hover:text-petalDark transition leading-snug">
+                  ${escapeHTML(product.name)}
+                </h5>
+                <span class="font-display font-bold text-lg text-petalDark shrink-0">₱${Number(product.price)}</span>
+              </div>
+
+              <p onclick="openProductModal('${product.id}')" class="cursor-pointer text-xs text-warmGray italic bg-cream p-3 rounded-2xl border border-stone-100 line-clamp-3 leading-relaxed">
+                "${escapeHTML(product.caption)}"
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" onclick="addToCart('${product.id}', 1, '')" ${isOutOfStock ? 'disabled' : ''} class="py-2.5 px-3 rounded-xl bg-blush hover:bg-rose-100 disabled:bg-stone-100 disabled:text-stone-400 border border-rose-200/80 text-petalDark font-bold text-xs transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-cart-plus"></i>
+                <span>Add to Cart</span>
+              </button>
+              <button type="button" onclick="buyNowDirect('${product.id}')" ${isOutOfStock ? 'disabled' : ''} class="py-2.5 px-3 rounded-xl bg-petalDark hover:bg-rose-700 disabled:bg-stone-300 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Buy Now</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== PRODUCT MODAL ====================
+    function openProductModal(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      activeModalProductId = product.id;
+      activeModalQty = 1;
+      const normalizedStock = normalizeStockValue(product.stock);
+
+      document.getElementById('modal-prod-category').textContent = `🌸 ${product.category}`;
+      document.getElementById('modal-prod-tag').textContent = product.tag || product.category;
+      document.getElementById('modal-prod-stock').textContent = normalizedStock;
+      document.getElementById('modal-prod-name').textContent = product.name;
+      document.getElementById('modal-prod-price').textContent = `₱${Number(product.price)}`;
+      document.getElementById('modal-prod-caption').textContent = `"${product.caption}"`;
+      document.getElementById('modal-prod-visual').innerHTML = getProductVisualHTML(product);
+      document.getElementById('modal-custom-note').value = '';
+      document.getElementById('modal-qty-val').textContent = '1';
+
+      const isOutOfStock = normalizedStock === 'Out of Stock';
+      document.getElementById('modal-add-btn').disabled = isOutOfStock;
+      document.getElementById('modal-buy-btn').disabled = isOutOfStock;
+
+      const modal = document.getElementById('product-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('product-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeModalProductId = null;
+    }
+
+    function adjustModalQty(delta) {
+      activeModalQty = Math.max(1, activeModalQty + delta);
+      document.getElementById('modal-qty-val').textContent = activeModalQty;
+    }
+
+    function modalAddToCart() {
+      if (!activeModalProductId) return;
+      const note = document.getElementById('modal-custom-note').value.trim();
+      addToCart(activeModalProductId, activeModalQty, note);
+      closeProductModal();
+    }
+
+    function modalBuyNow() {
+      if (!activeModalProductId) return;
+      const note = document.getElementById('modal-custom-note').value.trim();
+      addToCart(activeModalProductId, activeModalQty, note, false);
+      closeProductModal();
+      openCheckoutModal();
+    }
+
+    // ==================== CART DRAWER & CHECKOUT ====================
+    function addToCart(productId, qty = 1, itemNote = '', showNotification = true) {
+      const product = products.find(p => p.id === productId);
+      if (!product || normalizeStockValue(product.stock) === 'Out of Stock') return;
+
+      const existingIndex = cart.findIndex(item => item.productId === productId && item.itemNote === itemNote);
+      if (existingIndex > -1) {
+        cart[existingIndex].qty += qty;
+      } else {
+        cart.push({
+          cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          productId: product.id,
+          name: product.name,
+          price: Number(product.price),
+          category: normalizeCategoryValue(product.category),
+          colorTheme: product.colorTheme,
+          photoUrl: product.photoUrl || '',
+          qty: Number(qty),
+          itemNote: itemNote
+        });
+      }
+
+      saveCart();
+      renderCartDrawer();
+      if (showNotification) {
+        showToast(`Naidagdag ang "${product.name}" sa cart! 🌸`);
+      }
+    }
+
+    function buyNowDirect(productId) {
+      addToCart(productId, 1, '', false);
+      openCheckoutModal();
+    }
+
+    function updateCartBadge() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cart-badge').textContent = totalItems;
+    }
+
+    function toggleCartDrawer(open) {
+      const overlay = document.getElementById('cart-drawer-overlay');
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        renderCartDrawer();
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function renderCartDrawer() {
+      const container = document.getElementById('cart-items-container');
+      const checkoutBtn = document.getElementById('checkout-trigger-btn');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-14 space-y-3">
+            <div class="w-16 h-16 rounded-full bg-blush text-petalDark flex items-center justify-center mx-auto text-2xl">
+              <i class="fa-solid fa-basket-shopping"></i>
+            </div>
+            <p class="font-display font-bold text-cocoa">Wala pang laman ang basket mo</p>
+            <p class="text-xs text-warmGray max-w-xs mx-auto">Pumili na ng handmade flower, souvenir box, ref magnet, o gift item!</p>
+          </div>
+        `;
+        document.getElementById('cart-subtotal').textContent = '₱0';
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      checkoutBtn.disabled = false;
+      let subtotal = 0;
+
+      container.innerHTML = cart.map((item, idx) => {
+        const lineTotal = item.price * item.qty;
+        subtotal += lineTotal;
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-rose-100 flex items-center gap-3 shadow-2xs">
+            <div class="w-14 h-16 shrink-0 bg-blush/50 rounded-xl p-1 flex items-center justify-center">
+              ${getProductVisualHTML(item)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h6 class="font-display font-bold text-sm text-cocoa truncate">${escapeHTML(item.name)}</h6>
+              <p class="text-xs font-bold text-petalDark">₱${item.price} each</p>
+              ${item.itemNote ? `<p class="text-[11px] text-leafDark bg-sage/70 px-2 py-0.5 rounded-md mt-1 truncate">💌 "${escapeHTML(item.itemNote)}"</p>` : ''}
+              <div class="flex items-center gap-2 mt-2">
+                <button type="button" onclick="updateCartItemQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-stone-100 hover:bg-blush text-xs font-bold">-</button>
+                <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                <button type="button" onclick="updateCartItemQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-stone-100 hover:bg-blush text-xs font-bold">+</button>
+              </div>
+            </div>
+            <div class="text-right flex flex-col items-end justify-between self-stretch">
+              <button type="button" onclick="removeCartItem(${idx})" class="text-stone-400 hover:text-rose-600 text-xs p-1">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+              <span class="font-display font-bold text-sm text-cocoa">₱${lineTotal}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cart-subtotal').textContent = `₱${subtotal}`;
+    }
+
+    function updateCartItemQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      saveCart();
+      renderCartDrawer();
+    }
+
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      saveCart();
+      renderCartDrawer();
+    }
+
+    function toggleCheckoutOnlinePaymentPanel() {
+      const paymentSelect = document.getElementById('cust-payment');
+      const onlinePanel = document.getElementById('checkout-online-payment-panel');
+      if (!paymentSelect || !onlinePanel) return;
+
+      const paymentVal = paymentSelect.value;
+      const refInput = document.getElementById('cust-payment-ref');
+      const totalAmt = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+
+      if (isOnlinePaymentMethod(paymentVal)) {
+        const details = getPaymentDetails(paymentVal);
+        onlinePanel.classList.remove('hidden');
+        document.getElementById('checkout-pay-heading').textContent = paymentVal;
+        document.getElementById('checkout-pay-name').textContent = details.accountName;
+        document.getElementById('checkout-pay-number').textContent = details.number;
+        document.getElementById('checkout-qr-method-label').textContent = paymentVal;
+        document.getElementById('checkout-ref-method-label').textContent = paymentVal;
+        document.getElementById('checkout-reminder-method').textContent = paymentVal;
+        document.getElementById('online-pay-checkout-amount').textContent = `₱${totalAmt}`;
+        renderPaymentQrInto('checkout-qr-box', 'w-24 h-24', paymentVal);
+      } else {
+        onlinePanel.classList.add('hidden');
+        if (refInput) refInput.value = '';
+      }
+    }
+
+    function openCheckoutModal() {
+      if (cart.length === 0) return;
+      toggleCartDrawer(false);
+
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const summaryText = cart.map(i => `${i.qty}x ${i.name}`).join(', ');
+
+      // Show Event / Needed Date field ONLY when at least one item belongs to 'Potted Souvenir Boxes'
+      const dateWrapper = document.getElementById('cust-event-date-wrapper');
+      const dateInput = document.getElementById('cust-date');
+      if (checkoutHasSouvenirBox()) {
+        dateWrapper.classList.remove('hidden');
+      } else {
+        dateWrapper.classList.add('hidden');
+        dateInput.value = '';
+      }
+
+      document.getElementById('checkout-item-count').textContent = totalQty;
+      document.getElementById('checkout-total-display').textContent = `₱${totalAmt}`;
+      document.getElementById('checkout-items-preview').textContent = summaryText;
+
+      toggleCheckoutOnlinePaymentPanel();
+
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCheckoutModal() {
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitCustomerOrder(event) {
+      event.preventDefault();
+      if (cart.length === 0) return;
+
+      const hasSouvenir = checkoutHasSouvenirBox();
+      const paymentMethod = document.getElementById('cust-payment').value;
+      const paymentRef = isOnlinePaymentMethod(paymentMethod)
+        ? document.getElementById('cust-payment-ref').value.trim()
+        : '';
+      const totalAmt = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const orderId = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+      const now = new Date();
+      const timestamp = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+        ' • ' + now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+      const newOrder = {
+        id: orderId,
+        createdAt: timestamp,
+        customerName: document.getElementById('cust-name').value.trim(),
+        contactNumber: document.getElementById('cust-phone').value.trim(),
+        fbLink: document.getElementById('cust-fb').value.trim(),
+        address: document.getElementById('cust-address').value.trim(),
+        paymentMethod: paymentMethod,
+        paymentRef: paymentRef,
+        neededDate: hasSouvenir ? document.getElementById('cust-date').value.trim() : '',
+        giftNote: document.getElementById('cust-note').value.trim(),
+        status: 'Pending',
+        items: cart.map(item => ({
+          productId: item.productId,
+          name: item.name,
+          price: item.price,
+          qty: item.qty,
+          itemNote: item.itemNote
+        })),
+        total: totalAmt
+      };
+
+      orders.unshift(newOrder);
+      saveOrders();
+
+      cart = [];
+      saveCart();
+      document.getElementById('checkout-form').reset();
+      document.getElementById('cust-event-date-wrapper').classList.add('hidden');
+      toggleCheckoutOnlinePaymentPanel();
+      closeCheckoutModal();
+
+      showReceiptModal(newOrder);
+      if (isOwnerLoggedIn) {
+        renderOwnerDashboard();
+      }
+    }
+
+    // ==================== ORDER RECEIPT & COPY ====================
+    function showReceiptModal(order) {
+      const itemsList = order.items.map(i => `• ${i.qty}x ${escapeHTML(i.name)} (₱${i.price * i.qty})`).join('<br>');
+      const isOnlinePay = isOnlinePaymentMethod(order.paymentMethod);
+      const payDetails = isOnlinePay ? getPaymentDetails(order.paymentMethod) : null;
+      const refValue = order.paymentRef || '';
+
+      const onlinePaymentReceiptBlock = isOnlinePay ? `
+        <div class="mt-2.5 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs space-y-2">
+          <p class="font-bold text-sky-900"><i class="fa-solid fa-qrcode mr-1 text-sky-600"></i> ${escapeHTML(order.paymentMethod)} Payment QR &amp; Details</p>
+          <p class="text-cocoa"><strong>Account Name:</strong> ${escapeHTML(payDetails.accountName)}</p>
+          <p class="text-cocoa"><strong>Mobile / Account No.:</strong> <span class="font-bold text-sky-800">${escapeHTML(payDetails.number)}</span></p>
+          ${refValue ? `<p class="text-cocoa"><strong>Reference No.:</strong> ${escapeHTML(refValue)}</p>` : ''}
+          <div id="receipt-qr-box" class="flex justify-center pt-1"></div>
+          <p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">
+            <strong>Paalala:</strong> Pakisend ang <strong>screenshot o Reference Number</strong> para sa <strong>${escapeHTML(order.paymentMethod)}</strong> sa aming Messenger/FB kasama ang Order ID na <strong>${escapeHTML(order.id)}</strong> upang ma-verify agad ang bayad mo.
+          </p>
+        </div>
+      ` : '';
+
+      document.getElementById('receipt-details').innerHTML = `
+        <div class="flex justify-between font-bold text-cocoa border-b border-stone-200 pb-1.5 mb-1.5">
+          <span>Order ID: ${order.id}</span>
+          <span class="text-petalDark">Total: ₱${order.total}</span>
+        </div>
+        <p><strong>Customer:</strong> ${escapeHTML(order.customerName)} (${escapeHTML(order.contactNumber)})</p>
+        <p><strong>Payment:</strong> ${escapeHTML(order.paymentMethod)}${refValue ? ` (Ref: ${escapeHTML(refValue)})` : ''}</p>
+        ${order.neededDate ? `<p><strong>Event / Needed Date:</strong> ${escapeHTML(order.neededDate)}</p>` : ''}
+        <p><strong>Address:</strong> ${escapeHTML(order.address)}</p>
+        <div class="pt-1"><strong>Items:</strong><br>${itemsList}</div>
+        ${order.giftNote ? `<p class="pt-1 text-petalDark"><strong>Gift Note:</strong> "${escapeHTML(order.giftNote)}"</p>` : ''}
+        ${onlinePaymentReceiptBlock}
+      `;
+
+      if (isOnlinePay) {
+        renderPaymentQrInto('receipt-qr-box', 'w-24 h-24', order.paymentMethod);
+      }
+
+      lastReceiptText = `Fuzz & Bloom Studio Order (${order.id})\nName: ${order.customerName}\nContact: ${order.contactNumber}\nPayment: ${order.paymentMethod}${refValue ? ` (Ref: ${refValue})` : ''}${order.neededDate ? `\nEvent Date: ${order.neededDate}` : ''}\nAddress: ${order.address}\nItems:\n${order.items.map(i => `- ${i.qty}x ${i.name} (₱${i.price * i.qty})`).join('\n')}\nTotal: ₱${order.total}`;
+
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receipt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyOrderReceipt() {
+      if (!lastReceiptText) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = lastReceiptText;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'absolute';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Na-copy na ang order summary! 📋');
+      } catch (err) {
+        showToast('Hindi ma-copy ang text.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==================== OWNER MODE & SELLER DASHBOARD ====================
+    function handleOwnerToggle() {
+      const ownerView = document.getElementById('owner-view');
+      const isCurrentlyOnOwnerView = !ownerView.classList.contains('hidden');
+
+      if (isCurrentlyOnOwnerView) {
+        switchView('store');
+        return;
+      }
+
+      if (isOwnerLoggedIn) {
+        switchView('owner');
+      } else {
+        document.getElementById('owner-pin-input').value = '';
+        document.getElementById('pin-error-msg').classList.add('hidden');
+        const pinModal = document.getElementById('pin-modal');
+        pinModal.classList.remove('hidden');
+        pinModal.classList.add('flex');
+        setTimeout(() => document.getElementById('owner-pin-input').focus(), 80);
+      }
+    }
+
+    function closePinModal() {
+      const pinModal = document.getElementById('pin-modal');
+      pinModal.classList.add('hidden');
+      pinModal.classList.remove('flex');
+    }
+
+    async function verifyOwnerPin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('owner-pin-input').value.trim();
+      const enteredHash = await hashPinValue(entered);
+      if (enteredHash === ownerPinHash) {
+        isOwnerLoggedIn = true;
+        safeSetStorage(STORAGE_KEYS.OWNER_AUTH, 'true');
+        closePinModal();
+        updateOwnerUIState();
+        switchView('owner');
+        showToast('Welcome back, Owner! 🌷');
+      } else {
+        document.getElementById('pin-error-msg').classList.remove('hidden');
+      }
+    }
+
+    function logoutOwnerSession() {
+      isOwnerLoggedIn = false;
+      safeSetStorage(STORAGE_KEYS.OWNER_AUTH, 'false');
+      updateOwnerUIState();
+      switchView('store');
+      showToast('Na-lock na ang Owner Mode.');
+    }
+
+    function updateOwnerUIState() {
+      const btn = document.getElementById('owner-toggle-btn');
+      const icon = document.getElementById('owner-toggle-icon');
+      const label = document.getElementById('owner-toggle-label');
+      const ownerViewVisible = !document.getElementById('owner-view').classList.contains('hidden');
+
+      if (ownerViewVisible) {
+        icon.className = 'fa-solid fa-store text-leafDark';
+        label.textContent = 'Back to Shop';
+        btn.classList.add('bg-sage', 'border-emerald-200');
+      } else if (isOwnerLoggedIn) {
+        icon.className = 'fa-solid fa-unlock text-leafDark';
+        label.textContent = 'Owner Dashboard';
+        btn.classList.remove('bg-sage', 'border-emerald-200');
+      } else {
+        icon.className = 'fa-solid fa-lock text-petalDark';
+        label.textContent = 'Owner Mode';
+        btn.classList.remove('bg-sage', 'border-emerald-200');
+      }
+    }
+
+    function switchView(viewName) {
+      const storeView = document.getElementById('storefront-view');
+      const ownerView = document.getElementById('owner-view');
+      const cartBtn = document.getElementById('nav-cart-btn');
+
+      if (viewName === 'owner') {
+        storeView.classList.add('hidden');
+        ownerView.classList.remove('hidden');
+        cartBtn.classList.add('hidden');
+        syncAddProductCategorySelect();
+        populateOnlinePaymentSettingsForm(selectedSettingsMethod);
+        renderOwnerDashboard();
+      } else {
+        ownerView.classList.add('hidden');
+        storeView.classList.remove('hidden');
+        cartBtn.classList.remove('hidden');
+        renderCategoryFilterPills();
+        renderStorefront();
+      }
+      updateOwnerUIState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchOwnerTab(tab) {
+      const ordersTab = document.getElementById('owner-tab-orders');
+      const productsTab = document.getElementById('owner-tab-products');
+      const settingsTab = document.getElementById('owner-tab-settings');
+      const btnOrders = document.getElementById('tab-btn-orders');
+      const btnProducts = document.getElementById('tab-btn-products');
+      const btnSettings = document.getElementById('tab-btn-settings');
+
+      ordersTab.classList.add('hidden');
+      productsTab.classList.add('hidden');
+      settingsTab.classList.add('hidden');
+
+      const inactiveClass = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-white border border-stone-200 text-cocoa hover:bg-blush flex items-center gap-2';
+      const activeClass = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-cocoa text-white shadow-sm flex items-center gap-2';
+
+      btnOrders.className = inactiveClass;
+      btnProducts.className = inactiveClass;
+      btnSettings.className = inactiveClass;
+
+      if (tab === 'orders') {
+        ordersTab.classList.remove('hidden');
+        btnOrders.className = activeClass;
+        renderOwnerOrders();
+      } else if (tab === 'products') {
+        productsTab.classList.remove('hidden');
+        btnProducts.className = activeClass;
+        syncAddProductCategorySelect();
+        renderOwnerProducts();
+      } else {
+        settingsTab.classList.remove('hidden');
+        btnSettings.className = activeClass;
+        populateOnlinePaymentSettingsForm(selectedSettingsMethod);
+      }
+    }
+
+    function renderOwnerDashboard() {
+      const pendingCount = orders.filter(o => o.status === 'Pending' || o.status === 'Preparing').length;
+      const totalSales = orders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + Number(o.total || 0), 0);
+
+      document.getElementById('stat-total-orders').textContent = orders.length;
+      document.getElementById('stat-pending-orders').textContent = pendingCount;
+      document.getElementById('stat-total-sales').textContent = `₱${totalSales.toLocaleString()}`;
+      document.getElementById('stat-total-products').textContent = products.length;
+      document.getElementById('owner-orders-badge').textContent = orders.length;
+
+      const countLabel = document.getElementById('owner-product-count-label');
+      if (countLabel) countLabel.textContent = products.length;
+
+      renderOwnerOrders();
+      renderOwnerProducts();
+    }
+
+    function renderOwnerOrders() {
+      const filter = document.getElementById('order-status-filter').value;
+      const filteredOrders = filter === 'all' ? orders : orders.filter(o => o.status === filter);
+      const container = document.getElementById('owner-orders-list');
+
+      if (filteredOrders.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-stone-200">
+            <p class="font-display font-bold text-cocoa">Walang orders sa filter na ito.</p>
+            <p class="text-xs text-warmGray mt-1">Kapag may nag-checkout sa storefront, automatic na lalabas dito!</p>
+          </div>
+        `;
+        return;
+      }
+
+      const statusColors = {
+        'Pending': 'bg-amber-100 text-amber-800 border-amber-200',
+        'Preparing': 'bg-sky-100 text-sky-800 border-sky-200',
+        'Ready / Shipped': 'bg-purple-100 text-purple-800 border-purple-200',
+        'Completed': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'Cancelled': 'bg-rose-100 text-rose-800 border-rose-200'
+      };
+
+      container.innerHTML = filteredOrders.map(order => {
+        const badgeStyle = statusColors[order.status] || 'bg-stone-100 text-cocoa';
+        const refVal = order.paymentRef || '';
+        return `
+          <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2 border-b border-stone-100 pb-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-display font-bold text-base text-cocoa">${escapeHTML(order.id)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeStyle}">${escapeHTML(order.status)}</span>
+                  </div>
+                  <p class="text-[11px] text-warmGray mt-0.5">${escapeHTML(order.createdAt)}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display font-bold text-lg text-petalDark">₱${Number(order.total)}</span>
+                  <button type="button" onclick="deleteOrderRecord('${order.id}')" title="Delete Order" class="text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-2xl">
+                <p><strong class="text-cocoa">Customer:</strong> ${escapeHTML(order.customerName)}</p>
+                <p><strong class="text-cocoa">Phone:</strong> ${escapeHTML(order.contactNumber)}</p>
+                <p class="sm:col-span-2"><strong class="text-cocoa">FB/Messenger:</strong> ${escapeHTML(order.fbLink)}</p>
+                <p class="sm:col-span-2"><strong class="text-cocoa">Address:</strong> ${escapeHTML(order.address)}</p>
+                <p><strong class="text-cocoa">Payment:</strong> ${escapeHTML(order.paymentMethod)}</p>
+                ${refVal ? `<p><strong class="text-sky-800">Ref No.:</strong> ${escapeHTML(refVal)}</p>` : ''}
+                ${order.neededDate ? `<p><strong class="text-cocoa">Event Date:</strong> ${escapeHTML(order.neededDate)}</p>` : ''}
+              </div>
+
+              <div class="space-y-1.5">
+                <p class="text-xs font-bold text-cocoa">Items Ordered:</p>
+                ${order.items.map(item => `
+                  <div class="text-xs flex justify-between items-start bg-blush/50 px-3 py-2 rounded-xl">
+                    <div>
+                      <span class="font-semibold text-cocoa">${item.qty}x ${escapeHTML(item.name)}</span>
+                      ${item.itemNote ? `<p class="text-[11px] text-petalDark">💌 Card: "${escapeHTML(item.itemNote)}"</p>` : ''}
+                    </div>
+                    <span class="font-bold text-cocoa">₱${item.price * item.qty}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${order.giftNote ? `
+                <div class="bg-amber-50/80 border border-amber-200/80 p-2.5 rounded-xl text-xs text-amber-900">
+                  <strong>📝 Customer Note:</strong> "${escapeHTML(order.giftNote)}"
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-warmGray">Update Status:</label>
+              <select onchange="updateOrderStatus('${order.id}', this.value)" class="px-3 py-2 rounded-xl border border-stone-200 bg-cream text-xs font-bold text-cocoa focus:outline-none focus:border-petal">
+                <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Preparing" ${order.status === 'Preparing' ? 'selected' : ''}>Preparing</option>
+                <option value="Ready / Shipped" ${order.status === 'Ready / Shipped' ? 'selected' : ''}>Ready / Shipped</option>
+                <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = newStatus;
+      saveOrders();
+      renderOwnerDashboard();
+      showToast(`Order ${orderId} updated to "${newStatus}" ✅`);
+    }
+
+    function deleteOrderRecord(orderId) {
+      orders = orders.filter(o => o.id !== orderId);
+      saveOrders();
+      renderOwnerDashboard();
+      showToast(`Tinanggal ang order ${orderId}.`);
+    }
+
+    // ==================== OWNER PRODUCT, PRESETS & CATEGORY MANAGEMENT ====================
+    function handlePhotoFileUpload(event, targetInputId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      compressImageFileToDataUrl(file, 480, 0.82).then(dataUrl => {
+        const inputEl = document.getElementById(targetInputId);
+        if (inputEl && typeof dataUrl === 'string') {
+          inputEl.value = dataUrl;
+          showToast('Na-load at na-compress ang product photo! 📸');
+        }
+      }).catch(() => {
+        showToast('Hindi mabasa ang napiling image.');
+      });
+    }
+
+    function toggleAddProductForm(forceOpen = null) {
+      const form = document.getElementById('add-product-form');
+      if (!form) return;
+      if (forceOpen === true) {
+        form.classList.remove('hidden');
+        form.classList.add('grid');
+      } else if (forceOpen === false) {
+        form.classList.add('hidden');
+        form.classList.remove('grid');
+      } else {
+        form.classList.toggle('hidden');
+        form.classList.toggle('grid');
+      }
+    }
+
+    function syncAddProductCategorySelect() {
+      const sel = document.getElementById('new-prod-category');
+      if (!sel) return;
+      const currentVal = sel.value;
+      const allCats = getAllCategories();
+      sel.innerHTML = allCats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('') +
+        `<option value="__custom__">+ Add New Category...</option>`;
+      if (allCats.includes(currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function handleNewCategorySelectChange() {
+      const sel = document.getElementById('new-prod-category');
+      const customWrap = document.getElementById('new-prod-custom-cat-wrapper');
+      const customInput = document.getElementById('new-prod-custom-cat');
+      if (!sel || !customWrap || !customInput) return;
+
+      if (sel.value === '__custom__') {
+        customWrap.classList.remove('hidden');
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        customWrap.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = '';
+      }
+    }
+
+    function applyProductPreset(presetKey) {
+      const preset = PRODUCT_PRESETS[presetKey];
+      if (!preset) return;
+
+      toggleAddProductForm(true);
+      syncAddProductCategorySelect();
+
+      const catSel = document.getElementById('new-prod-category');
+      catSel.value = preset.category;
+      handleNewCategorySelectChange();
+
+      document.getElementById('new-prod-name').value = preset.name;
+      document.getElementById('new-prod-price').value = String(preset.price);
+      document.getElementById('new-prod-stock').value = preset.stock;
+      document.getElementById('new-prod-tag').value = preset.tag;
+      document.getElementById('new-prod-color').value = preset.colorTheme;
+      document.getElementById('new-prod-photo-url').value = '';
+      document.getElementById('new-prod-caption').value = preset.caption;
+
+      showToast(`Na-fill ang "${preset.name}" template! Pwede mo nang i-edit o i-save.`);
+    }
+
+    function clearAddProductForm() {
+      const form = document.getElementById('add-product-form');
+      if (form) form.reset();
+      handleNewCategorySelectChange();
+    }
+
+    function handleAddNewProduct(event) {
+      event.preventDefault();
+      const rawCat = document.getElementById('new-prod-category').value;
+      const chosenCategory = rawCat === '__custom__'
+        ? normalizeCategoryValue(document.getElementById('new-prod-custom-cat').value)
+        : normalizeCategoryValue(rawCat);
+
+      const newProd = {
+        id: 'prod-' + Date.now(),
+        name: document.getElementById('new-prod-name').value.trim(),
+        category: chosenCategory,
+        price: Number(document.getElementById('new-prod-price').value),
+        colorTheme: document.getElementById('new-prod-color').value,
+        tag: document.getElementById('new-prod-tag').value.trim() || chosenCategory,
+        stock: normalizeStockValue(document.getElementById('new-prod-stock').value),
+        photoUrl: document.getElementById('new-prod-photo-url').value.trim(),
+        caption: document.getElementById('new-prod-caption').value.trim()
+      };
+
+      products.push(newProd);
+      saveProducts();
+      clearAddProductForm();
+      syncAddProductCategorySelect();
+      renderCategoryFilterPills();
+      renderOwnerDashboard();
+      renderStorefront();
+      showToast(`Naidagdag ang "${newProd.name}" sa storefront! 🌸`);
+    }
+
+    function renderOwnerProducts() {
+      const container = document.getElementById('owner-products-list');
+      const knownCats = getAllCategories();
+
+      container.innerHTML = products.map(prod => {
+        const currentCat = normalizeCategoryValue(prod.category);
+        const currentStock = normalizeStockValue(prod.stock);
+        const catOptions = knownCats.map(c =>
+          `<option value="${escapeHTML(c)}" ${currentCat === c ? 'selected' : ''}>${escapeHTML(c)}</option>`
+        ).join('');
+
+        return `
+          <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-2xs space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-20 shrink-0 bg-blush/60 rounded-2xl p-1.5 border border-rose-100 flex items-center justify-center">
+                ${getProductVisualHTML(prod)}
+              </div>
+              <div class="flex-1 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${currentCat === CATEGORY_SOUVENIR ? 'bg-sage text-leafDark' : currentCat === CATEGORY_MAGNET ? 'bg-sky-50 text-sky-800' : 'bg-blush text-petalDark'}">
+                    ${escapeHTML(currentCat)}
+                  </span>
+                  <button type="button" onclick="deleteProduct('${prod.id}')" title="Delete Item" class="text-xs text-stone-400 hover:text-rose-600 px-2 py-1">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+                <input type="text" id="edit-name-${prod.id}" value="${escapeHTML(prod.name)}" class="w-full px-3 py-1.5 rounded-xl border border-stone-200 text-sm font-bold text-cocoa focus:outline-none focus:border-petal">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-warmGray mb-1">Price (₱)</label>
+                <input type="number" id="edit-price-${prod.id}" value="${Number(prod.price)}" min="1" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm font-bold text-petalDark focus:outline-none focus:border-petal">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-warmGray mb-1">Category</label>
+                <select id="edit-category-${prod.id}" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs font-bold text-cocoa focus:outline-none focus:border-petal">
+                  ${catOptions}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-warmGray mb-1">Stock Status</label>
+                <select id="edit-stock-${prod.id}" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs font-bold text-cocoa focus:outline-none focus:border-petal">
+                  <option value="In Stock" ${currentStock === 'In Stock' ? 'selected' : ''}>In Stock</option>
+                  <option value="Low Stock" ${currentStock === 'Low Stock' ? 'selected' : ''}>Low Stock</option>
+                  <option value="Out of Stock" ${currentStock === 'Out of Stock' ? 'selected' : ''}>Out of Stock</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-warmGray mb-1">Custom Photo URL / Data URI (Optional)</label>
+              <input type="text" id="edit-photo-${prod.id}" value="${escapeHTML(prod.photoUrl || '')}" placeholder="Leave blank for cute SVG or paste image URL" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs text-cocoa focus:outline-none focus:border-petal">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-petalDark mb-1">
+                <i class="fa-solid fa-pen-nib mr-1"></i> Sweet Caption / Description (Owner Only):
+              </label>
+              <textarea id="edit-caption-${prod.id}" rows="3" class="w-full px-3.5 py-2.5 rounded-2xl border border-rose-200 bg-cream text-xs text-cocoa leading-relaxed focus:outline-none focus:border-petal">${escapeHTML(prod.caption)}</textarea>
+            </div>
+
+            <button type="button" onclick="saveProductChanges('${prod.id}')" class="w-full py-2.5 px-4 rounded-xl bg-leafDark hover:bg-emerald-800 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i> Save Changes to Storefront
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveProductChanges(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+
+      const updatedName = document.getElementById(`edit-name-${productId}`).value.trim();
+      const updatedPrice = Number(document.getElementById(`edit-price-${productId}`).value);
+      const updatedCategory = normalizeCategoryValue(document.getElementById(`edit-category-${productId}`).value);
+      const updatedStock = normalizeStockValue(document.getElementById(`edit-stock-${productId}`).value);
+      const updatedPhoto = document.getElementById(`edit-photo-${productId}`).value.trim();
+      const updatedCaption = document.getElementById(`edit-caption-${productId}`).value.trim();
+
+      if (!updatedName || updatedPrice < 1 || !updatedCaption) {
+        showToast('Pakisiguro na may Name, valid Price, at Caption.');
+        return;
+      }
+
+      prod.name = updatedName;
+      prod.price = updatedPrice;
+      prod.category = updatedCategory;
+      prod.stock = updatedStock;
+      prod.photoUrl = updatedPhoto;
+      prod.caption = updatedCaption;
+
+      saveProducts();
+      syncAddProductCategorySelect();
+      renderCategoryFilterPills();
+      renderOwnerDashboard();
+      renderStorefront();
+      showToast(`Na-save na ang changes sa "${prod.name}"! ✨`);
+    }
+
+    function deleteProduct(productId) {
+      products = products.filter(p => p.id !== productId);
+      saveProducts();
+      syncAddProductCategorySelect();
+      renderCategoryFilterPills();
+      renderOwnerDashboard();
+      renderStorefront();
+      showToast('Natanggal ang item sa catalog.');
+    }
+
+    function restoreDefaultCatalog() {
+      products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      currentCategoryFilter = 'all';
+      saveProducts();
+      syncAddProductCategorySelect();
+      renderCategoryFilterPills();
+      renderOwnerDashboard();
+      renderStorefront();
+      showToast('Na-restore ang 8 default Fuzz & Bloom items! 🌸');
+    }
+
+    // ==================== PER-METHOD ONLINE PAYMENT QR EDITOR, CHANGE PIN & RESET ====================
+    function selectPaymentSettingsMethod(method) {
+      if (!ONLINE_PAYMENT_METHODS.includes(method)) return;
+      selectedSettingsMethod = method;
+      populateOnlinePaymentSettingsForm(method);
+    }
+
+    function updatePaymentMethodTabStyles(activeMethod) {
+      ONLINE_PAYMENT_METHODS.forEach(method => {
+        const tabBtn = document.getElementById(`pay-set-tab-${method}`);
+        if (!tabBtn) return;
+        if (method === activeMethod) {
+          tabBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition bg-sky-600 text-white shadow-xs';
+        } else {
+          tabBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold transition bg-stone-100 text-cocoa hover:bg-sky-50';
+        }
+      });
+    }
+
+    function populateOnlinePaymentSettingsForm(method = selectedSettingsMethod) {
+      const targetMethod = ONLINE_PAYMENT_METHODS.includes(method) ? method : 'GCash';
+      selectedSettingsMethod = targetMethod;
+      const details = getPaymentDetails(targetMethod);
+
+      const selectEl = document.getElementById('setting-payment-method-select');
+      const nameInput = document.getElementById('setting-pay-name');
+      const numInput = document.getElementById('setting-pay-number');
+      const qrInput = document.getElementById('setting-pay-qr');
+      const fileInput = document.getElementById('setting-pay-qr-file');
+      const previewLabel = document.getElementById('owner-pay-preview-label');
+      const saveBtnLabel = document.getElementById('save-pay-btn-label');
+
+      if (selectEl) selectEl.value = targetMethod;
+      if (nameInput) nameInput.value = details.accountName;
+      if (numInput) numInput.value = details.number;
+      if (qrInput) qrInput.value = details.qrUrl || '';
+      if (fileInput) fileInput.value = '';
+      if (previewLabel) previewLabel.textContent = targetMethod;
+      if (saveBtnLabel) saveBtnLabel.textContent = targetMethod;
+
+      updatePaymentMethodTabStyles(targetMethod);
+      previewSelectedPaymentQr();
+    }
+
+    function previewSelectedPaymentQr() {
+      const qrInput = document.getElementById('setting-pay-qr');
+      const currentVal = qrInput ? qrInput.value.trim() : '';
+      renderPaymentQrInto('owner-pay-qr-preview', 'w-20 h-20', selectedSettingsMethod, currentVal);
+    }
+
+    function resetSelectedPaymentQrToDefault() {
+      const qrInput = document.getElementById('setting-pay-qr');
+      const fileInput = document.getElementById('setting-pay-qr-file');
+      if (qrInput) qrInput.value = '';
+      if (fileInput) fileInput.value = '';
+      previewSelectedPaymentQr();
+      showToast(`Na-reset ang ${selectedSettingsMethod} QR sa default SVG. I-click ang Save para ma-save.`);
+    }
+
+    // Client-side canvas compression so uploaded QR/product images stay compact and fast
+    function compressImageFileToDataUrl(file, maxSize = 480, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const scale = Math.min(1, maxSize / Math.max(img.width || maxSize, img.height || maxSize));
+            const width = Math.max(1, Math.round((img.width || maxSize) * scale));
+            const height = Math.max(1, Math.round((img.height || maxSize) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(e.target.result);
+              return;
+            }
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleSelectedPaymentQrUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const compressedDataUrl = await compressImageFileToDataUrl(file, 480, 0.82);
+        const qrInput = document.getElementById('setting-pay-qr');
+        if (qrInput) {
+          qrInput.value = compressedDataUrl;
+        }
+        previewSelectedPaymentQr();
+        showToast(`Na-compress at na-load na ang ${selectedSettingsMethod} QR code! 📱`);
+      } catch (err) {
+        showToast('Hindi mabasa ang napiling QR image.');
+      }
+    }
+
+    function handleSavePaymentMethodSettings(event) {
+      event.preventDefault();
+      const selectEl = document.getElementById('setting-payment-method-select');
+      const targetMethod = (selectEl && ONLINE_PAYMENT_METHODS.includes(selectEl.value))
+        ? selectEl.value
+        : selectedSettingsMethod;
+      const accName = document.getElementById('setting-pay-name').value.trim();
+      const accNum = document.getElementById('setting-pay-number').value.trim();
+      const qrVal = document.getElementById('setting-pay-qr').value.trim();
+
+      if (!accName || !accNum) {
+        showToast(`Pakilagay ang Account Name at Number para sa ${targetMethod}.`);
+        return;
+      }
+
+      selectedSettingsMethod = targetMethod;
+      onlinePaymentsConfig[targetMethod] = {
+        accountName: accName,
+        number: accNum,
+        qrUrl: qrVal
+      };
+      saveOnlinePaymentsConfig();
+      toggleCheckoutOnlinePaymentPanel();
+      showToast(`Na-save na ang ${targetMethod} QR at account details! 💙`);
+    }
+
+    async function handleChangeOwnerPin(event) {
+      event.preventDefault();
+      const currentVal = document.getElementById('current-pin-input').value.trim();
+      const newVal = document.getElementById('new-pin-input').value.trim();
+      const confirmVal = document.getElementById('confirm-pin-input').value.trim();
+
+      const currentHash = await hashPinValue(currentVal);
+      if (currentHash !== ownerPinHash) {
+        showToast('Maling Current PIN ang nailagay mo.');
+        return;
+      }
+      if (newVal.length < 4) {
+        showToast('Ang bagong PIN ay dapat hindi bababa sa 4 characters.');
+        return;
+      }
+      if (newVal !== confirmVal) {
+        showToast('Hindi tugma ang New PIN at Confirm PIN.');
+        return;
+      }
+
+      ownerPinHash = await hashPinValue(newVal);
+      safeSetStorage(STORAGE_KEYS.OWNER_PIN, ownerPinHash);
+      document.getElementById('current-pin-input').value = '';
+      document.getElementById('new-pin-input').value = '';
+      document.getElementById('confirm-pin-input').value = '';
+      showToast('Matagumpay na napalitan ang Owner PIN! 🔐');
+    }
+
+    async function resetDemoData() {
+      currentCategoryFilter = 'all';
+      safeRemoveStorage(STORAGE_KEYS.PRODUCTS);
+      safeRemoveStorage(STORAGE_KEYS.ORDERS);
+      safeRemoveStorage(STORAGE_KEYS.CART);
+      safeRemoveStorage(STORAGE_KEYS.OWNER_PIN);
+      safeRemoveStorage(STORAGE_KEYS.ONLINE_PAYMENTS);
+      await loadState();
+      syncAddProductCategorySelect();
+      populateOnlinePaymentSettingsForm('GCash');
+      renderCategoryFilterPills();
+      renderStorefront();
+      renderOwnerDashboard();
+      updateCartBadge();
+      showToast('Na-reset na sa default demo data ang lahat! 🔄');
+    }
+
+    // ==================== TOAST & ESCAPE HELPERS ====================
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-cocoa text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg border border-rose-200/30 flex items-center gap-2 transition-all duration-300';
+      toast.innerHTML = `<i class="fa-solid fa-sparkles text-amber-300"></i><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
